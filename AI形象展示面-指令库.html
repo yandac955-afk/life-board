@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星绘 AI 展示面指令库 · 阿达专属</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --bd:#e4e6ea;
+    --tx:#1b1d21;
+    --tx2:#5b6169;
+    --tx3:#8b9199;
+    --main:#2563eb;
+    --main-d:#1d4ed8;
+    --acc:#c2410c;
+    --ok:#15803d;
+    --warn:#b45309;
+    --chip:#f0f2f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--tx);line-height:1.65;font-size:15px;
+    padding:0 0 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{
+    background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0e7490 100%);
+    color:#fff;padding:34px 0 30px;margin-bottom:24px;
+  }
+  header h1{font-size:26px;font-weight:700;letter-spacing:-.3px}
+  header p{opacity:.9;margin-top:8px;font-size:14px;max-width:760px}
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .step{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:8px 14px;font-size:13px}
+  .step b{font-weight:700}
+  nav{display:flex;gap:6px;margin-bottom:22px;border-bottom:2px solid var(--bd);flex-wrap:wrap}
+  nav button{
+    background:none;border:none;padding:11px 18px;font-size:15px;cursor:pointer;color:var(--tx2);
+    font-weight:600;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit;
+  }
+  nav button.on{color:var(--main);border-bottom-color:var(--main)}
+  nav button:hover{color:var(--tx)}
+  .panel{display:none}
+  .panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:18px;margin-bottom:4px}
+  .card h3{font-size:15px;margin:0 0 10px;color:var(--main)}
+  .sub{color:var(--tx2);font-size:13.5px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--tx2);margin:14px 0 6px}
+  textarea{
+    width:100%;border:1px solid var(--bd);border-radius:9px;padding:11px 13px;font-size:13.5px;
+    font-family:inherit;line-height:1.7;resize:vertical;color:var(--tx);background:#fcfcfd;
+  }
+  textarea:focus{outline:none;border-color:var(--main);background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .sc{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:15px 16px;display:flex;flex-direction:column}
+  .sc h4{font-size:15px;margin-bottom:3px}
+  .loc{font-size:12px;color:var(--acc);font-weight:600;margin-bottom:9px}
+  .sc .p{font-size:13px;color:var(--tx2);line-height:1.72;flex:1;margin-bottom:11px}
+  .tip{font-size:12px;color:var(--warn);background:#fffbeb;border-left:3px solid #f59e0b;padding:6px 9px;border-radius:0 5px 5px 0;margin-bottom:11px}
+  .btns{display:flex;gap:8px}
+  button.cp{
+    background:var(--main);color:#fff;border:none;border-radius:7px;padding:8px 15px;font-size:13px;
+    cursor:pointer;font-weight:600;font-family:inherit;transition:.15s;
+  }
+  button.cp:hover{background:var(--main-d)}
+  button.cp.gh{background:var(--chip);color:var(--tx);border:1px solid var(--bd)}
+  button.cp.gh:hover{background:#e6e9ee}
+  .cat{
+    font-size:12px;font-weight:700;color:#fff;background:var(--main);display:inline-block;
+    padding:4px 11px;border-radius:20px;margin:22px 0 10px;
+  }
+  .cat.o{background:var(--acc)}
+  .cat.g{background:var(--ok)}
+  .note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:13px 15px;font-size:13.5px;color:#1e40af;margin-bottom:16px}
+  .note b{font-weight:700}
+  .warnbox{background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:14px 16px;font-size:13.5px;color:#991b1b;margin-bottom:16px}
+  .warnbox b{font-weight:700}
+  .okbox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:14px 16px;font-size:13.5px;color:#166534;margin-bottom:16px}
+  ul{margin:8px 0 0 20px;font-size:13.8px;color:var(--tx2)}
+  li{margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+  th,td{border:1px solid var(--bd);padding:9px 11px;text-align:left}
+  th{background:var(--chip);font-weight:600;font-size:13px}
+  td{color:var(--tx2)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .chip{
+    background:var(--chip);border:1px solid var(--bd);border-radius:7px;padding:6px 12px;font-size:12.5px;
+    cursor:pointer;color:var(--tx2);font-family:inherit;
+  }
+  .chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+  .out{
+    background:#0f172a;color:#cbd5e1;border-radius:9px;padding:14px 16px;font-size:13px;line-height:1.8;
+    white-space:pre-wrap;word-break:break-word;margin-top:14px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .out .k{color:#fbbf24}
+  .drop{
+    border:2px dashed #c3c9d1;border-radius:11px;padding:26px 18px;text-align:center;color:var(--tx2);
+    font-size:14px;cursor:pointer;background:#fafbfc;transition:.15s;
+  }
+  .drop:hover,.drop.over{border-color:var(--main);background:#eff6ff;color:var(--main)}
+  .wc{font-size:12px;color:var(--tx3);margin-bottom:9px}
+  .lb{display:inline-block;background:var(--chip);border-radius:4px;padding:1px 6px;font-size:11.5px;color:var(--tx2);margin-right:6px}
+  .lb.hs{background:#fee2e2;color:#b91c1c}
+  .pvw{margin-top:12px;display:none}
+  .pvw img{max-width:100%;max-height:260px;border-radius:9px;border:1px solid var(--bd);display:block;margin:0 auto}
+  .ameta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ameta span{background:var(--chip);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--tx2)}
+  .ameta span b{color:var(--main)}
+  footer{color:var(--tx3);font-size:12.5px;text-align:center;padding:26px 0 0}
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);
+    background:#111827;color:#fff;padding:11px 22px;border-radius:9px;font-size:14px;opacity:0;
+    transition:.28s;z-index:99;pointer-events:none;
+  }
+  .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+  @media(max-width:640px){
+    header h1{font-size:21px}
+    .grid{grid-template-columns:1fr}
+    .wrap{padding:0 14px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>星绘 AI 展示面指令库 <span style="font-size:14px;font-weight:600;opacity:.85">v10</span></h1>
+    <p style="margin-top:6px;font-size:12.5px;opacity:.82">归属：生活管家 <b>T8 · AI 形象展示面</b>（长期任务）· 与 T7 个人形象联动 · 身份锚点以 <b>档案.md</b> 为准 · 版本与决策日志见第 ④ 页</p>
+    <p>为 31 岁上下 / 170.5cm / 方圆脸 / 侧分后背发型 定制。核心不是"摆帅"，是<b>造一套「有摄影师跟拍你日常」的视觉证据链</b>。地理锚点：广深 → 潮汕。</p>
+    <div class="steps">
+      <div class="step"><b>①</b> 校准身份锚点</div>
+      <div class="step"><b>②</b> 选场景 → 复制完整指令</div>
+      <div class="step"><b>③</b> 星绘粘贴生成 → 挑抓拍感最强的那张</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <button class="on" data-t="t1">① 我跟拍 · 展示面指令</button>
+    <button data-t="t2">② 场景植入指令</button>
+    <button data-t="t3">③ 避坑与真实度校准</button>
+    <button data-t="t4">④ 版本与决策日志</button>
+  </nav>
+
+  <!-- ============ TAB 1 ============ -->
+  <div class="panel on" id="t1">
+
+    <div class="note">
+      <b>用法：</b>每条 = <b>参考图锁定 + 身份 + 动作（含"不是在拍照"）+ 可见性姿态 + 有质感的服装 + 器物齐全的背景 + 光线 + 手机随拍感 + 抗假三件套 + "不要…"清单</b>，约 <b>420–530 字</b>，卡片底部实时显示字数。<br>
+      <b>v8 新增（2026-10-06）：抗假三件套。</b>来源是抖音一条 8303 赞的爆款案例提示词，我逐帧扒下来的三句话，专治"一眼假"：<b>光影要融进环境、动作倾斜度和参考图一致、要认得出是本人</b>。详见第③页「来源拆解」。<br>
+      <b>本次质感修正的重点：</b>服装全部换成<b>亚麻／精纺／棉麻有肌理</b>这类有面料的品类（不再是"普通白T"）；器物写全写对（茶盘、公道杯、茶则、茶巾一个不少）；环境一律以<b>"干净"</b>打底，并新增压制词<b>"不要廉价的塑料制品、不要破旧道具"</b>。<br>
+      <b>两个按钮：</b><br>
+      · <b>复制完整指令</b>：带杂物堆叠和服装，出片最真，<b>推荐</b>。<br>
+      · <b>复简版</b>：砍掉杂物与服装，约 340 字，<b>保留抗假三件套，能独立用</b>。星绘若提示超字数就用它。<br>
+      <b>关于「头／视线」（红标那行）：</b>已按你那条成功案例的写法改成"<b>他是侧面对着镜头的，脸微微低着，能看到睫毛和鼻梁的轮廓</b>"——<b>写"看得见什么"，不写"让他怎么转"</b>。
+    </div>
+
+    <div class="card" style="border:2px solid #86efac;background:#f7fef9">
+      <h2 style="color:#15803d">✅ 已重写：姿态与背景（学你的七招）＋ 质感（这次新修）</h2>
+      <div class="sub" style="color:#166534">先说清我的错：上一版我拼命加"很普通的那种"，<b>把"反网红"做成了"反精致"</b> —— 白T、灰砖墙、塑料凳、糊成一团的桌面，那不是展示面，那是生活记录。<b>展示面要的是"有品位的生活"。</b></div>
+
+      <h3 style="margin-top:18px">一、修掉的六个"乞丐感"来源</h3>
+      <table>
+        <tr><th style="width:24%">你指出的问题</th><th style="width:30%">根源（我写的原话）</th><th>修正</th></tr>
+        <tr><td><b>塑料凳</b></td><td>我亲手写了"墙角靠着塑料凳"</td><td>整句删除，并加进压制清单：<b>不要廉价的塑料制品</b></td></tr>
+        <tr><td><b>茶针变筷子</b></td><td>AI 不认识"茶针"，就近联想成两根木签</td><td>换成 AI 认识的词：<b>竹制茶则</b>；再加"<b>不要出现筷子</b>"（早茶/火锅两条吃点心的是例外）</td></tr>
+        <tr><td><b>桌布变抹布</b></td><td>我写了"用旧的茶巾"——"用旧"直接被画成脏抹布</td><td>改成"<b>一条叠得整齐的米色棉麻茶巾</b>"</td></tr>
+        <tr><td><b>茶盘没有，壶蹲桌上</b></td><td>我压根没写茶盘，AI 只好让壶直接放木桌</td><td>茶席器物写全：<b>竹制茶盘＋朱泥壶＋三只薄胎白瓷小杯＋玻璃公道杯＋竹制茶则＋叠好的茶巾</b></td></tr>
+        <tr><td><b>穿搭拖气质</b></td><td>"素白色T恤，领口有点松"——为反网红写过头了</td><td>全面换品类：<b>亚麻立领衬衫／精纺polo／棉麻有肌理</b>，要点是"<b>面料挺括有质感</b>"，不是"普通"</td></tr>
+        <tr><td>环境显破败</td><td>"斑驳的灰砖墙""锈迹""杂草""垃圾桶""电线杆"</td><td>全删。改为<b>干净的白墙木格窗、绿竹、干净石栏</b>；并加"画面整洁，器物有质感，低调不张扬"</td></tr>
+      </table>
+
+      <h3 style="margin-top:20px">二、这套改写的核心分寸：反网红 ≠ 反精致</h3>
+      <div class="okbox" style="margin-bottom:0">
+        展示面要在<b>真实</b>和<b>吸引力</b>之间取平衡。新标准：<br>
+        <b>真实</b> —— 具体杂物、自然光、不看镜头、手机随手拍感。这些保留（是你那条成功案例的功劳）。<br>
+        <b>吸引力</b> —— <b>面料、器物、整洁度</b>这三样必须往上抬。服装换成有质感的品类，器物写全写对，环境一律用"干净"打底。<br>
+        一句话：<b>不是把你拍穷，是把你拍成一个讲究但松弛的人。</b>
+      </div>
+
+      <h3 style="margin-top:20px">三、沿用你那条成功案例的六招（仍然有效）</h3>
+      <table>
+        <tr><th style="width:38%">你的写法</th><th>为什么有效</th></tr>
+        <tr><td><b>不是在拍照</b></td><td>直接否定"拍照"这件事，模型就不会往"看镜头"靠</td></tr>
+        <tr><td>侧面对着镜头，脸微微低着，<b>能看到睫毛和鼻梁的轮廓</b></td><td>写"看得见什么"，不写"让他怎么转"</td></tr>
+        <tr><td>杂物堆叠的背景</td><td>背景真实的唯一来源</td></tr>
+        <tr><td>「不要看镜头，不要摆拍…」写在正文尾部</td><td>否定具体动作 &gt; 否定抽象名词</td></tr>
+        <tr><td>手机随拍感，50mm</td><td>比 85mm 更接近人眼，没有摄影棚味</td></tr>
+        <tr><td>使用上传的参考照片，严格保持面部特征一致</td><td>开头锁死人脸来源</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="border:2px solid #fca5a5;background:#fffbfb">
+      <h2 style="color:#b91c1c">v7 修正：眼镜 / 形体 / 视线 / 精修感</h2>
+      <table>
+        <tr><th style="width:21%">你的反馈</th><th style="width:29%">原因</th><th>修正</th></tr>
+        <tr><td><b>眼镜每次款式都不同</b></td><td>我只写了"方形半框"，信息量不够，AI 每次自由发挥</td><td>改成<b>结构化描述</b>：哑光黑色板材、圆角方形镜框、只有上框没有下框、细金属镜腿；压制词里<b>排除掉其他所有款式</b>（粗黑全框／圆形复古金属框／无框／墨镜／镜架变形）。<br><b>若还是飘，最稳的办法：挑一张眼镜款式满意的分身图，拿它当参考图反复生成。</b></td></tr>
+        <tr><td><b>生成出肌肉壮汉</b></td><td>我写了"体重值<b>体格结实</b>"——"结实"被读成肌肉</td><td><b>身材描述整个删掉，交给分身决定</b>（分身是从你的照片训练的，体型本来就在里面）。改用<b>方向词</b>：修长挺拔、肩背薄而利落</td></tr>
+        <tr><td><b>后面几张视线还是不对</b></td><td>我写的是"视线落在X"——太软，站立/行走场景里 AI 照样把脸转回来</td><td>22 条<b>全部</b>改成 <b>"眼睛看着X"＋"没有看向镜头"</b> 双保险，并把模糊的"远处"换成<b>具体对象</b>（例：眼睛看着江面上的广济桥 / 海面上的渔排 / 正在进站的列车）</td></tr>
+        <tr><td><b>要像摄影师拍完精修</b></td><td>之前只顾真实，没给"好看"的方向</td><td>身份加<b>修长挺拔／肩背薄而利落／下颌线清晰／脖颈修长</b>；质感加<b>人物比例修长、神态精神、像专业人像摄影师拍完的成片</b>。精修是调色和轻微修饰，真实保留毛孔——两者不冲突</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="border:2px solid #fcd34d;background:#fffdf5">
+      <h2 style="color:#b45309">姿态不够就点这里（备用，通常用不上）</h2>
+      <div class="sub">新版每条已自带「侧面对着镜头＋能看到睫毛和鼻梁轮廓」，一般够用。如果某条出图还是正面，再用下面这组强制覆盖，它会替换掉该条自带的姿态句。</div>
+      <div class="chips" data-g="pose">
+        <button class="chip on" data-v="">用场景默认（已内置可见性写法）</button>
+        <button class="chip" data-v="他是侧面对着镜头的，脸微微低着，能看到睫毛和鼻梁的轮廓，视线不在镜头上">侧脸低头·可见睫毛</button>
+        <button class="chip" data-v="他是背对着镜头的，只看得到后背和后脑勺，脸朝向画面深处，完全看不到正脸">背影·无正脸</button>
+        <button class="chip" data-v="是从侧后方拍的，只看得到侧脸轮廓和后脑勺，视线朝向画面外">侧后方跟拍</button>
+        <button class="chip" data-v="他只入镜半张脸和下颚线，另一半被画面边缘裁掉，视线落在画面外">半张脸·裁切</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>身份锚点 · ID Block</h2>
+      <div class="sub">这段决定"是不是你"。生成结果漂移时，先改这里，别急着换整段提示词。建议实测后在括号处微调。</div>
+      <textarea id="idb" rows="3">一个31岁左右的中国男性，身高170.5cm，方圆脸、面颊饱满、下颌线柔和，肤色偏白皙的暖调，发量多且粗硬、自然蓬松，头发全部为纯黑色、没有任何白色或灰色发丝，侧分后背短发，戴哑光黑色板材眉线半框眼镜：圆角方形框、只有上框没有下框、细金属镜腿，身材修长挺拔，肩背利落</textarea>
+      <div class="sub" style="margin-top:8px"><b>v7 两处修改（保留有效）：</b>① 删掉"体重值体格结实"防肌肉壮汉，身材交给分身决定；② 眼镜写成<b>结构化描述</b>（圆角方形／只有上框没有下框／细金属镜腿）。<br><b>v9 修正（2026-10-11，对齐档案.md + T7 底档）：</b>身高 175cm→<b>170.5cm</b>、年龄→31 岁、新增<b>方圆脸（面颊饱满）／发量多粗硬／白发散布（顶部+两侧）／肤色偏白暖调</b>，"三七侧背"→"<b>侧分后背</b>"，眼镜补"眉线式"，删"下颌线清晰"（档案为下颌线偏软，写"清晰"会把脸修尖）。<b>v10 修正（2026-10-22，阿达拍板）：</b>AI 展示面全部按<b>全黑发</b>出图——ID Block 与 T7 预览指令包中「白发散布（顶部+两侧）」移除，改为「头发全部为纯黑色、无白发」，负向词统一压制白发灰发。<b>注：真人染不染仍是 T7 的待决事项，与 AI 形象口径分开，互不影响。</b></div>
+
+      <div class="note" style="margin-top:14px">
+        <b>眼镜 · 必读（这是 AI 最容易翻车的地方）：</b><br>
+        ① <b>训练分身时</b>：星绘官方建议上传素材「不戴眼镜」。但你最终要戴镜出图，所以最稳的做法是——<b>训练素材里放一半戴镜、一半不戴镜</b>；如果星绘强制要求不戴镜才能训练，就全用不戴镜的，靠上面的提示词把眼镜"画"上去。<br>
+        ② <b>生成时</b>：AI 画眼镜有三大通病 —— 镜片起白雾反光糊住眼睛、镜架扭曲不对称、把你画成粗黑全框。上面的提示词已针对性压制，负面词也加了。<br>
+        ③ <b>补救</b>：如果某张镜片糊了，别重跑整张，<b>换"视线"选项重生成一次</b>（比如从"望向远方"换成"低头看手中物"），成功率高很多。<br>
+        ④ 眼镜其实是你的人设加分项：<b>半框镜＝斯文、有内容</b>，比无镜更有辨识度，也天然削弱"油腻感"。别在负面词里把它去掉。
+      </div>
+
+      <div class="note" style="margin-top:14px">
+        <b>穿搭默认值</b>（写在场景里，不用写进锚点）：因为要走"成熟稳重＋轻松有趣"，避开全身名牌和潮牌堆料。<br>
+        推荐四件：<b>纯色重磅短袖T/牛津纺衬衫/深色休闲西裤/干净运动套装</b>，鞋子选 <b>白色板鞋或深色乐福鞋</b>，鞋面干净细节很加分。
+      </div>
+
+      <label>镜头与质感 · QUALITY（自动拼接，可改）</label>
+      <textarea id="qty" rows="2">手机随拍感，50mm视角，浅景深，人物比例修长，皮肤有自然毛孔和细纹，画面整洁，器物有质感，像专业摄影师拍完的成片</textarea>
+
+      <label>抗假三件套 · ANTI-FAKE（v8 新增，来源：抖音爆款案例实测提示词）</label>
+      <textarea id="fake" rows="3">脸上的光影要融进环境的光，别单独打亮；动作倾斜度和参考图一致；真实手机拍摄，无CG感无AI感，但要认得出是本人</textarea>
+      <div class="sub" style="margin-top:8px">
+        <b>这三句治三种最常见的翻车：</b><br>
+        ① <b>光影贴合</b>——治"脸是贴上去的"，AI 常把脸打亮而环境是暗的，一眼假。<br>
+        ② <b>倾斜度一致</b>——治"头姿漂移"，你写了侧脸它还是给你摆正。<br>
+        ③ <b>认出是原来的样子</b>——治"过度美化"，AI 顺手给你换张更帅的脸，号就废了。<br>
+        <b>第三句是重点</b>：它和前面"要好看"是一对制衡，单写"要好看"必然换脸。
+      </div>
+
+      <label>压制清单 · 用"不要…"句式</label>
+      <textarea id="neg" rows="3">不要看镜头，眼睛不要注视镜头，不要粗黑全框眼镜，不要圆形金属框，不要无框眼镜，不要镜架变形，不要廉价塑料制品，不要杂乱肮脏，不要破旧道具，不要出现筷子，不要网红风，不要正面摆拍，不要CG感，不要换脸</textarea>
+      <div class="sub" style="margin-top:8px"><b>星绘输入框若提示超字数，就点「复简版」</b>。简版已经保留了身份＋动作＋姿态＋抗假三件套＋压制清单，<b>能独立用</b>，只丢了服装和背景细节。如果还要更短，按这个顺序砍：① 压制清单里的次要项 → ② 身份锚点里的身材描述 → <b>身份、动作、姿态、抗假三件套这四段必须留</b>，它们决定成不成立。</div>
+    </div>
+
+    <div class="card" style="border:2px solid #a5b4fc;background:#fbfcff">
+      <h2 style="color:#4338ca">T7 联动 · 理发预览指令包 · 方向 A 纹理侧分渐变（v9 新增）</h2>
+      <div class="sub">T7 决策：下次理发（10 月底~11 月初）建议试<b>方向 A</b>（改动最小：侧分骨架不动，两侧渐变铲窄 + 顶部打薄出纹理 + 前额一撮斜碎发）。流程：复制指令 → 星绘选分身出图 → 效果图存 <code>方案/AI形象预览图/</code>（本机）→ 交 T7 定夺去不去剪。发型描述 = T7 方向 A 话术直译；着装 = T7 色彩方案主色（藏蓝）。<b>v10 起按阿达拍板全黑发出图。</b></div>
+
+      <label>① 镜前侧脸（最接近"理发后照镜子"的视角，看剪裁结构）</label>
+      <textarea id="pvA1" rows="9">使用上传的参考照片，严格保持面部特征一致。一个31岁左右的中国男性，身高170.5cm，方圆脸、面颊饱满，肤色偏白皙的暖调，发量多且粗硬、自然蓬松，头发全部为纯黑色、没有任何白色或灰色发丝。他刚剪完一款纹理侧分渐变短发：两侧和后脑从中低位置铲青做渐变，从下往上自然过渡，不铲太高；顶部打薄剪出层次，保留约六厘米，有蓬松的纹理感；保留侧分的骨架，前额留一撮斜向下垂的碎发；鬓角保留、自然收窄。他坐在理发店的理发椅上，正低头看手里的手机，是侧面对着镜头的，脸微微低着，能看到侧脸的睫毛和鼻梁轮廓，没有看向镜头。穿一件藏蓝色珠地质感polo衫，面料挺括有质感。背景是干净明亮的理发店，身后是大镜子和模糊的理发工具台，柔和的自然光从侧面照进来。脸上的光影要融进环境的光，别单独打亮；动作倾斜度和参考图一致；真实手机拍摄，无CG感无AI感，但要认得出是本人。手机随拍感，50mm视角，浅景深，皮肤有自然毛孔和细纹，画面整洁，像专业摄影师拍完的成片。不要看镜头，不要粗黑全框眼镜，不要圆形金属框，不要无框眼镜，不要镜架变形，不要白发灰发，不要换脸，不要CG感，不要正面摆拍</textarea>
+      <div class="btns" style="margin-top:10px"><button class="cp" onclick="copyEl('pvA1')">复制① 镜前侧脸</button></div>
+
+      <label style="margin-top:18px">② 街头自然光侧脸（自然光下白发的真实观感 + 日常着装效果）</label>
+      <textarea id="pvA2" rows="9">使用上传的参考照片，严格保持面部特征一致。一个31岁左右的中国男性，身高170.5cm，方圆脸、面颊饱满，肤色偏白皙的暖调，发量多且粗硬、自然蓬松，头发全部为纯黑色、没有任何白色或灰色发丝。他的发型是纹理侧分渐变短发：两侧和后脑从中低位置铲青做渐变，自然过渡，不铲太高；顶部打薄剪出层次，保留约六厘米，有蓬松的纹理感；保留侧分骨架，前额留一撮斜向下垂的碎发；鬓角保留、自然收窄。他正走在南方城市的行道树下，是侧面对着镜头的，头微微转向左侧，眼睛看着街对面的方向，能看到侧脸的睫毛和鼻梁轮廓和眼镜的侧面，没有看向镜头。穿一件藏蓝色精纺polo衫，面料有质感。背景是干净的南方街道，路边停着共享单车，树影光斑落在他身上，午后湿润的阳光从树叶间漏下来，打在头顶和侧脸上，白发在自然光下呈现真实的分布状态。脸上的光影要融进环境的光，别单独打亮；动作倾斜度和参考图一致；真实手机拍摄，无CG感无AI感，但要认得出是本人。手机随拍感，50mm视角，浅景深，皮肤有自然毛孔和细纹，画面整洁，像专业摄影师拍完的成片。不要看镜头，不要粗黑全框眼镜，不要圆形金属框，不要无框眼镜，不要镜架变形，不要白发灰发，不要换脸，不要CG感，不要正面摆拍</textarea>
+      <div class="btns" style="margin-top:10px"><button class="cp" onclick="copyEl('pvA2')">复制② 街头自然光</button></div>
+
+      <div class="note" style="margin-top:14px"><b>验收提示（T7 视角看这四点）：</b>两侧是否收窄不盖耳、顶部是否有纹理高度（纵向修饰方圆脸）、前额碎发是否斜垂、整体发型与脸的契合度。AI 图是预览参考，不承诺与真人一致；某张不满意 → 换姿态/光位重生成，别整段重写。出图后存 <code>方案/AI形象预览图/</code> 并回传 T7。</div>
+    </div>
+
+    <div id="sceneList"></div>
+
+    <div class="card">
+      <h2>九宫格 / 封面配比</h2>
+      <div class="sub">展示面是<b>组合拳</b>，单张再帅也没用。按下面的配比出，才像"这个人的生活本来就这样"。</div>
+      <table>
+        <tr><th>用途</th><th>配比</th><th>要点</th></tr>
+        <tr><td>朋友圈九宫格</td><td>5 松弛日常 + 2 山海/城市 + 1 潮汕烟火 + 1 轻微商务</td><td>只允许 1 张正脸怼脸；主图放信息量最大的<b>大场景侧身</b>；九张里留 1–2 张"没那么好看"的真实生活照（食物特写、路上的云），这是可信度的关键</td></tr>
+        <tr><td>交友 App 首图</td><td>中近景，看得清五官＋带环境虚化</td><td>视线和镜头<b>略偏</b>，微侧脸，最好是在做某事中被拍，别用正面证件照式头像</td></tr>
+        <tr><td>交友 App 其余 3–5 张</td><td>1 运动 + 1 山海 + 1 烟火气 + 1 社交</td><td>每张传递一个不同维度，避免全是同一个场景角度</td></tr>
+        <tr><td>发布节奏</td><td>每周 1–2 条</td><td>别连续刷屏；新场景与旧场景穿插，间隔发布更自然</td></tr>
+      </table>
+      <div class="warnbox" style="margin-top:14px">
+        <b>⚠ 真实性红线（很重要，别跳过）：</b>现在"朋友圈富豪人设"已是媒体曝光过的灰色产业，<b>媒体报道已曝光过这类“朋友圈富豪人设”产业链，法学专家意见也指出：明知对方用于欺骗、误导他人仍提供包装素材，可能承担法律责任</b>。<br>
+        正确用法：用 AI 把你<b>真实去过、真实有的状态</b>做审美化呈现（你本来就在广深跑，本来会喝茶爬山，本来有商务应酬）。<br>
+        别用法：虚构跑车、游艇、私人飞机、米其林三星、从未去过的海外高端场所。这类图不用的一定会翻车，而且一次翻车，整个号的人设全毁。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB 2 ============ -->
+  <div class="panel" id="t2">
+    <div class="note">
+      <b>这套是给第二种需求：</b>你后面拍的风景、美食、街景等<b>无人物照片</b>，把"你"合理地放进去，看起来像当时确实有人给你拍了一张。<br>
+      <b>核心难点不是让人进去，而是让人"长得像在那儿"</b> —— 光源方向、色温、透视大小、影子、视线，这五条对不上就一眼假。
+    </div>
+
+    <div class="okbox">
+      <b>已确认走方法 A（分身 + 场景图双输入）。标准三步操作：</b><br>
+      <b>①</b> 星绘 → <b>AI 写真</b> → 选中你的分身<br>
+      <b>②</b> 找「上传参考图 / 垫图 / 图生图」入口 → 传你拍的那张风景／美食照<br>
+      <b>③</b> 粘贴下面生成的指令 → 出图<br>
+      <span style="color:var(--tx2)">备用：若某次双输入效果不理想，退回「方法 C」——把场景翻译成文字写进指令（Tab① 的场景指令就是这么写的），不依赖任何隐藏功能。</span>
+    </div>
+
+    <div class="card">
+      <h2>⓪ 上传照片 · 自动分析（推荐，最省事）</h2>
+      <div class="sub">把你要植入的那张风景／美食／街景照片丢进来，页面自动算出<b>光位、色温、明暗分布、画幅</b>，一键套用到下面的参数。<br>
+      <b>照片不会离开你的电脑</b> —— 全部在你自己的浏览器里用 canvas 本地计算，不上传任何服务器、不联网、不写任何缓存。</div>
+      <div class="drop" id="drop">点击选择照片，或把照片拖到这里<br><span style="font-size:12.5px;color:var(--tx3)">支持 jpg / png / heic（heic 请先转 jpg）</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="pvw" id="pvw"><img id="pimg" alt="预览"></div>
+      <div class="ameta" id="ameta" style="display:none"></div>
+      <div class="out" id="ana" style="display:none"></div>
+      <div class="btns" style="margin-top:12px">
+        <button class="cp" onclick="applyAuto()">① 套用分析结果</button>
+        <button class="cp gh" onclick="genAndCopy()">② 套用并直接生成指令</button>
+      </div>
+      <div class="note" style="margin-top:14px">
+        <b>它能自动判断的：</b>光从哪边来、暖调还是冷调、白天还是夜景、横图还是竖图。<br>
+        <b>它判断不了的：</b>照片里拍的<b>是什么</b>（是海边还是大排档）—— 这个只有你（或我）知道。所以第 ④ 项「场景类型」仍需你手动点一下，其余全帮你选好。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>场景植入 · 通用指令模板</h2>
+      <div class="sub">先选参数，再复制下方生成的完整指令。</div>
+
+      <label>① 这张照片是什么光？（决定明暗面，最容易露馅的一项）</label>
+      <div class="chips" data-g="light">
+        <button class="chip on" data-v="侧逆光从画面左侧打来，照亮他的左半侧轮廓，边缘有柔和轮廓光">左侧逆光</button>
+        <button class="chip" data-v="侧逆光从画面右侧打来，照亮他的右半侧轮廓，边缘有柔和轮廓光">右侧逆光</button>
+        <button class="chip" data-v="正面柔和散射光从画面上方洒下，面部阴影柔和均匀，下颌下方有轻微阴影">顶部柔光</button>
+        <button class="chip" data-v="夜色环境光为主，近处一盏暖色光源（路灯/店招/烛光）在他侧脸形成明亮斑点，其余沉入暗部">夜景·单点暖光</button>
+        <button class="chip" data-v="阴天均匀漫射光，几乎无明显硬阴影，画面偏冷灰亮">阴天漫射</button>
+      </div>
+
+      <label>② 景别与站位</label>
+      <div class="chips" data-g="shot">
+        <button class="chip on" data-v="七分身（膝盖以上），站在画面右侧三分线上，身体朝左微侧对镜头，脚踩实地并露出完整鞋面">七分身·右侧三分线</button>
+        <button class="chip" data-v="七分身（膝盖以上），站在画面左侧三分线上，身体朝右微侧对镜头，脚踩实地并露出完整鞋面">七分身·左侧三分线</button>
+        <button class="chip" data-v="全身小人物大场景，人在画面下三分之一处，环境占主导，透视上显得自然渺小">全身·大场景</button>
+        <button class="chip" data-v="三分身特写（腰部以上），靠近画面一侧三分线，背景大幅虚化">三分身·虚化</button>
+      </div>
+
+      <label>③ 他在做什么 / 视线落在哪（避开直视镜头，这是抓拍感的灵魂）</label>
+      <div class="chips" data-g="act">
+        <button class="chip on" data-v="视线看向画面远方，嘴角有自然的放松弧度，单手自然插兜，像在等人或走过时停下的一瞬间">望向远方／自然放松</button>
+        <button class="chip" data-v="正低头看着手里的一件小物（杯子/手机/菜单），侧脸朝镜头，表情专注于眼前">低头看手中物</button>
+        <button class="chip" data-v="刚从远处走来的行进感，一条腿在前，手臂自然摆动，视线看向画面外前方">走动中的瞬间</button>
+        <button class="chip" data-v="低头看桌上的食物/桌面，侧身对着镜头，一只手刚要伸出的动态中间帧">低头看桌面</button>
+        <button class="chip" data-v="回头看向镜头方向的一瞬间，身体仍朝前，头部转回来，有轻微动态">回头一瞥</button>
+      </div>
+
+      <label>④ 场景类型（每类预置了站位逻辑，避免 AI 把人放到不该站的位置）</label>
+      <div class="chips" data-g="scene">
+        <button class="chip on" data-v="夜晚街景与大排档，霓虹灯牌密集，他作为画面里唯一被暖光打亮的人，背景人流与车灯虚化">夜街/大排档</button>
+        <button class="chip" data-v="白天户外山景或海景，天地开阔，他站在自然的落脚点（岩石/沙滩/步道）上，不被植被穿插">白天山海</button>
+        <button class="chip" data-v="室内餐厅的场景，他坐在桌边而不是站在桌后，桌面只占画面下沿，人与桌面保持合理透视">室内餐厅</button>
+        <button class="chip" data-v="咖啡馆或书店的场景，他在窗边位置，背后是虚化的窗光与陈设，人不遮挡主要陈设">咖啡馆/书店</button>
+        <button class="chip" data-v="城市高处俯瞰夜景的玻璃幕墙前，他侧身贴近玻璃往远处看，玻璃上有淡淡的城市光反光">高层玻璃幕墙</button>
+        <button class="chip" data-v="城市街道白天的行人视角，他站在街边合适的落脚处，不站在行车道中央，背景是真实的行车与人流">城市街道</button>
+      </div>
+
+      <div class="btns" style="margin-top:16px">
+        <button class="cp" onclick="buildEmbed()">生成植入指令</button>
+        <button class="cp gh" onclick="copyOut()">复制</button>
+      </div>
+      <div class="out" id="out2">点上方「生成植入指令」</div>
+
+      <div class="okbox" style="margin-top:14px">
+        <b>方法 C 的补充（最稳的路径）：</b>如果你的场景照片特征明显，直接把 <b>场景翻译成文字</b> 塞进 Tab① 的场景指令里一起生成。
+        例：你在汕头小公园拍了骑楼 → 提示词写"汕头小公园的骑楼老街，弧形骑楼立面，暖黄路灯，地砖湿润反光"。
+        这样做人不进的理解和 Perspektive 会最自然，缺点是背景细节不如原图精确 —— 但朋友圈里，<b>自然 > 精确</b>。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>极简版 · 懒人一句话（不想选参数就用这个）</h2>
+      <div class="sub">只改【】里的 5 处，其余照抄。适合方法 A（有场景图垫着）的情况，30 秒搞定。</div>
+      <textarea id="spt" rows="9">{ID}，把我自然地放进这张照片的场景里：【一句话描述照片，例：汕头夜里的骑楼老街，暖黄路灯，地面湿润反光】。我站在画面【右】侧三分线上，【七分身】，身体微侧不正面朝向镜头，视线看向【画面外的远处】，【光从左侧打来照亮我左半侧轮廓】，我与照片的光照方向、色温、透视完全一致，脚下有方向吻合的柔和影子，皮肤色温融入环境光而非独立白皙，像当时真的有人替我按下快门。真实纪实抓拍，85mm中长焦，f/1.8浅景深，背景自然虚化，真实肤质与可见毛孔，衣物有自然褶皱，竖幅3:4。避免：过度磨皮，塑料感皮肤，影棚均匀布光，正面证件照式摆拍，手部畸形，镜片反光糊眼，镜架扭曲，画面里有扭曲的汉字。</textarea>
+      <div class="btns" style="margin-top:12px">
+        <button class="cp" onclick="copyEl('spt')">复制极简指令</button>
+      </div>
+      <div class="note" style="margin-top:12px">
+        <b>复制时会自动把你上面的身份锚点（含黑色半框眼镜）拼进去</b>，所以你只需要填场景那几句。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>出图后验收清单</h2>
+      <div class="sub">每条都不打勾就别发出去。这十条覆盖了 AI 人像最常见的穿帮点。</div>
+      <ul>
+        <li><b>影子：</b>人物脚下有没有影子？方向和场景里的光源一致吗？（缺影子＝最典型的"贴上去"）</li>
+        <li><b>大小：</b>人和环境的比例合理吗？远景里人为何只有半身？近景里背景为何过度虚化？</li>
+        <li><b>肤色/色温：</b>他的皮肤是这片环境光该有的颜色吗？（霓虹下应是冷暖偏色，不是纯白皮肤）</li>
+        <li><b>视线：</b>是不是又直勾勾盯镜头了？回到 Tab2 换一个"视线"选项重生成。</li>
+        <li><b>手：</b>手部畸形是重灾区。让他<b>插兜／握杯子／拿东西</b>，别让双手垂在身体两侧。</li>
+        <li><b>字：</b>背景里有没有扭曲的汉字招牌？有就避开有文字的角度，或后期擦掉。</li>
+        <li><b>皮肤：</b>是不是磨得看不出毛孔了？加"真实肤质与可见毛孔"重生成。</li>
+        <li><b>季节/穿着：</b>广东湿热，别生成厚羽绒/围巾。湿度感很重要（微微出汗的光泽比干爽更真实）。</li>
+        <li><b>故事性：</b>这张图讲得通吗？"他为什么在这儿？" 答不上来就别发。</li>
+        <li><b>反向搜图：</b>发布前用搜图工具反查一次，确认不是网上盗来的图。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ TAB 3 ============ -->
+  <div class="panel" id="t3">
+    <div class="card">
+      <h2>一、让 AI 人像瞬间穿帮的 6 个特征</h2>
+      <div class="sub">教程里很少有人讲这些，但它们才是"一眼假"的真正来源。</div>
+      <table>
+        <tr><th>穿帮点</th><th>为什么假</th><th>怎么修</th></tr>
+        <tr><td>正面对面端坐、双眼直盯镜头</td><td>真人除非摆拍，几乎不会这样出现在别人相册里</td><td>用<b>"不是在拍照"</b>＋<b>"他是侧面对着镜头的，脸微微低着，能看到睫毛和鼻梁的轮廓"</b>（就是那条成功案例的写法）</td></tr>
+        <tr><td>皮肤无毛孔、光洁如塑料</td><td>AI 默认审美，人类一眼识别为假</td><td>正向加"皮肤自然，有毛孔和细纹"；尾部加"不要磨皮"（<b>用"不要…"句式写进正文</b>，比放进负面框有效）</td></tr>
+        <tr><td>背景空、像影棚搭的</td><td>背景没有生活痕迹</td><td><b>堆具体杂物</b>：喝了一半的杯子、桌上随手放的手机和眼镜、墙上的菜单牌、远处模糊的人（照抄成功案例那套）</td></tr>
+        <tr><td>均匀影棚光、没有方向感</td><td>真实世界的光永远有方向</td><td>指定光位："侧逆光从左后方打来/顶天的窗光"</td></tr>
+        <tr><td>构图完美对称、人物占满画面</td><td>抓拍永远构图不完整</td><td>加"三分线构图、留出呼吸空间、画面保留一点不完美"</td></tr>
+        <tr><td>手插在两侧或手畸形</td><td>AI 手部是公认难点</td><td>永远让人<b>拿东西/插兜/扶东西</b>；手指异常就重生成</td></tr>
+        <tr><td>背景比人还清晰</td><td>违反光学常识</td><td>加"f/1.8 大光圈浅景深，背景自然虚化"</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>二、广深—潮汕地理正确性</h2>
+      <div class="sub">这套广深—潮汕的地域锚点是优势，但一旦穿帮，可信度直接归零。下面是硬约束。</div>
+      <table>
+        <tr><th>✅ 该出现的</th><th>❌ 绝不能出现</th></tr>
+        <tr>
+          <td>棕榈树、榕树（带气生根）、大叶榕、三角梅、凤凰木；骑楼；湿润的地砖反光；台风前后的低垂云层与被吹卷的雨云；繁体字霓虹灯牌；早茶的一盅两件；工夫茶的三只薄瓷小杯；潮汕牛肉火锅与吊龙；砂锅粥、肠粉、糖水铺；近海的黄绿-墨蓝色；老式马赛克／水刷石外墙、褪色商号招牌、近海渔排养殖</td>
+          <td>白桦林、银杏、红叶；四合院、门楼；<b>鹅毛大雪</b>；欧式古堡；沙漠公路；纽约黄色出租车与摩天老楼；大片薰衣草/油菜花田；和风鸟居与枯山水（除非你真去过日本）；明显是北方的干燥黄土裸露；过于干净通透的北方冬日光</td>
+        </tr>
+      </table>
+      <ul style="margin-top:12px">
+        <li><b>海的颜色：</b>广东近海偏<b>黄绿-墨蓝</b>，只有风大天晴的远海才会偏蓝。生成出三亚那种蒂芙尼蓝绿，本地人一眼假。</li>
+        <li><b>光线质地：</b>广东空气湿度大，光是"带着水汽的软"，正午也很少有北方那种干烈的硬光。加"湿润空气感、柔和的高光扩散"。</li>
+        <li><b>人的状态：</b>夏天别生成干爽无汗。一点点汗光、微微贴身的衣料、被风吹乱的发丝 —— 这才是"对"的。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>三、星绘实操要点</h2>
+      <ul>
+        <li><b>分身质量决定上限：</b>上传 8–20 张，覆盖正面/左右侧面/仰俯，光线充足，<b>不戴眼镜或夸张首饰</b>，衣服领口低且纯色。你现在的侧分后背发型一定要在素材里保持一致，否则 AI 会漂移。</li>
+        <li><b>画幅：</b>朋友圈/交友 App 一律竖版 <b>3:4</b>；大场景全身可选 <b>9:16</b>。</li>
+        <li><b>别一次改一堆：</b>某张不满意，只改 1–2 个变量（先换光位，再换视线），否则你永远不知道是哪句话起的作用。</li>
+        <li><b>善用"生成更多/相似"：</b>看到接近的图，用它做母体继续迭代，比从头重写提示词高效得多。</li>
+        <li><b>隐私：</b>注意你的授权范围，涉及他人环境的照片避免露出可识别的人脸与其他人；发布前检查 EXIF 是否带了真实定位。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>四、最后一句大实话</h2>
+      <div class="warnbox" style="margin:0">
+        展示面这套东西，上半部分是<b>审美</b>，下半部分是<b>一致性</b>。<br><br>
+        九张图每一张都很帅，但如果它们看起来不像同一个人的生活 —— 人设立不住，反而显得用力过猛。<br><br>
+        反而<b>留一两张不那么"成功"的真实素材</b>（没修过的自然光、餐桌上吃到一半的东西、运动后带汗的照片），可信度会暴涨。这也是教程里最常被忽略、却最先决定结果的一步。<br><br>
+        <b>核心逻辑：</b>这套图的作用是<b>让人的第一印象不扣分</b>，不是替你完成一段关系。用户友好，但长期关系看的是线下，别把成本放错地方。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>七、来源拆解：抖音爆款「AI 展示面焚决」（2026-10-06 补充）</h2>
+      <div class="sub">抖音「世界级恋爱冠军大浪」2026-10-03 那条 8303 赞的视频，我逐帧看完了。<b>结论先说：它不是教程，是引流广告。</b>但里面有一个东西是真金 —— 他贴出来的提示词。</div>
+
+      <label>他展示的提示词全文（画面逐字实录，未整理）</label>
+      <div class="note" style="font-family:ui-monospace,Consolas,monospace;line-height:1.7">
+        保持图1构图，灯光，氛围不变，，让图1的脸变成图2和图3五官和发型，注意动作和神态，脸上的光影要符合环境和光影，图2脸的动作 倾斜度要和图1一致，，真实iphone拍摄，画面真实，无CG感 无AI感，但是要认出是原来的样子，
+      </div>
+
+      <table style="margin-top:14px">
+        <tr><th>他的写法</th><th>治什么毛病</th><th>我们有没有</th></tr>
+        <tr><td>图1构图／灯光／氛围不变</td><td>锁场景</td><td>✅ 场景配图那套</td></tr>
+        <tr><td>脸变成图2图3的五官和发型</td><td>锁脸（他只锚五官＋发型）</td><td>✅ 身份锚点，我们写得更细</td></tr>
+        <tr><td><b>脸上的光影要符合环境和光影</b></td><td><b>治"脸是贴上去的"</b></td><td>❌ <b>之前完全没有，v8 已补</b></td></tr>
+        <tr><td><b>动作倾斜度要和图1一致</b></td><td><b>治头部姿态漂移</b></td><td>❌ <b>v8 已补</b></td></tr>
+        <tr><td>真实 iPhone 拍摄 / 无 CG 感 无 AI 感</td><td>压 AI 味</td><td>✅ 镜头质感＋压制清单</td></tr>
+        <tr><td><b>但是要认出是原来的样子</b></td><td><b>治过度美化换脸</b></td><td>❌ <b>v8 已补</b></td></tr>
+      </table>
+
+      <div class="warnbox" style="margin-top:14px">
+        <b>他的工具链，别跟：</b>视频 64 秒露出的是一套<b>节点式工作流画布</b>（上传照片 → 生成图片），要自配生图 API KEY，接口写着 <code>POST /v1/images/edits multipart</code>，模型写着 <code>gpt-image-2.5-sunburst-swip</code>。他自己在群里说「还得是 Image2.5，直接去我中转站生产」。<br>
+        <b>也就是说：他整条视频说的「不用在乎技巧，80% 靠使用」，真正的意思是「你得来用我的中转站」。</b>提示词可以白嫖，工具不用跟。
+      </div>
+
+      <div class="note" style="margin-top:14px">
+        <b>他还有两个做法值得学（但要改造）：</b><br>
+        ① <b>模特素材是他自己去小红书找的「身材相近的博主照片」</b>，当构图/姿态底本。思路可取 —— 用真实照片当参考比纯文字描述稳。但你不用去找别人的照片，<b>拿自己满意的那张分身图当参考图就行</b>。<br>
+        ② <b>输入是「两张本人照 ＋ 一张场景图」</b>（图1场景、图2图3本人）。星绘如果支持多图输入，这比单图稳。<br>
+        <b>不改造的地方：</b>他的成品是头等舱＋保时捷的"富豪线"，和你的潮汕质感生活路线冲突，而且属于虚构高消费场景，有法律风险 —— 见本页第二条「真实性红线」。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB 4 ============ -->
+  <div class="panel" id="t4">
+    <div class="card">
+      <h2>版本与决策日志（T8 版本纪律：改库必留痕，禁止无痕改动）</h2>
+      <div class="sub">v1~v6 依据文件内已有标记与现状归纳，未逐版留痕，明细<b>待确认</b>；v7 起按本表追踪。</div>
+      <table>
+        <tr><th style="width:11%">版本</th><th style="width:15%">日期</th><th>改了什么 / 为什么</th></tr>
+        <tr><td>v1~v6</td><td>原任务时期<br>（2026-09-22 起的旧工作区，明细待确认）</td><td>基础架构（按现状归纳）：身份锚点 ID Block；22 条场景指令（松弛日常／山野与海／潮汕人文／成熟稳重／城市日常五类）；场景植入双路径（方法 A 分身垫图 + 方法 C 文字场景 + 本地照片 canvas 自动分析光位色温）；九宫格/封面配比；广深潮汕地理正确性硬项；星绘实操要点；出图验收清单。</td></tr>
+        <tr><td>v7</td><td>—（文件内未标日期，待确认）</td><td>眼镜改结构化描述（圆角方形/只有上框/细金属镜腿）治款式漂移；删「体重值 体格结实」防生成肌肉壮汉，身材改方向词；22 条视线全部改双保险「眼睛看着X＋没有看向镜头」，模糊的「远处」换成具体对象；加精修感方向词（修长挺拔/肩背利落/像专业摄影师成片）。</td></tr>
+        <tr><td>v8</td><td>2026-10-06</td><td>新增<b>抗假三件套</b>（光影融进环境/动作倾斜度与参考图一致/要认得出是本人），来源：抖音爆款案例提示词逐帧拆解；质感修正——服装换亚麻/精纺/棉麻有肌理品类、茶席器物写全（茶盘/公道杯/茶则/茶巾）、环境一律「干净」打底、压制词加廉价塑料与破旧道具；姿态句改「可见性写法」（能看到睫毛和鼻梁的轮廓）。</td></tr>
+        <tr><td><b>v9</b></td><td><b>2026-10-11</b></td><td><b>T8 首次交付</b>：① 文件头加「归属：生活管家 T8」标记；② 身份锚点对齐 档案.md——身高 175cm→<b>170.5cm</b>、年龄→31 岁、新增<b>方圆脸（面颊饱满）/发量多粗硬/白发散布（顶部+两侧）/肤色偏白暖调</b>，「三七侧背」→「侧分后背」，眼镜补「眉线式」，删「下颌线清晰」（档案：下颌线偏软，写清晰会把脸修尖）；③ 新增「T7 联动 · 理发预览指令包」（方向 A 两条：镜前侧脸 + 街头自然光侧脸）；④ 建立本日志。依据：T8 口径「身份锚点与 T7 底档强制一致，冲突以档案为准」。</td></tr>
+        <tr><td><b>v10</b></td><td><b>2026-10-22</b></td><td>阿达拍板：AI 展示面全部改<b>全黑发</b>——ID Block 与 T7 预览指令包中「白发散布（顶部+两侧）」移除，改为「头发全部为纯黑色、无白发」，负向词统一压「白发灰发」。同日完成<b>首次 ImageGen 参考图试水</b>（3 张真人照输入：正面+两侧侧面；出「街头侧脸」「茶席侧脸」两张，效果：场景/姿态/光线稳定，相似度约六七分，发型对「侧分后背」服从度一般，图带「AI生成」水印发布前需处理）。注：真人发色/染发决策权仍在 T7，与 AI 形象口径分开。</td></tr>
+      </table>
+      <div class="note" style="margin-top:14px"><b>v9 起生效的 T7 联动规则：</b>T7 每出一个造型决策 → 本库产出对应预览指令包（ID Block + 发型描述 + T7 色彩着装）→ 阿达在星绘出图（星绘本体操作由阿达进行，本任务不碰）→ 效果图存 <code>方案/AI形象预览图/</code>（本机）→ T7 据此定夺是否执行。<b>真实发型/着装决策权在 T7，本库只负责把决策变成指令，不越界给"该怎么剪"的建议。</b>AI 图是预览参考，不承诺与真人一致；出图验收沿用第③页穿帮清单与地理正确性硬项。</div>
+    </div>
+  </div>
+
+  <footer>本机生成 · 未上传任何数据 · v10 · 2026-10-22 · 归属：生活管家 T8 · 小七 ⚡ 为阿达定制</footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const IDB=()=>document.getElementById('idb').value.trim();
+const QTY=()=>document.getElementById('qty').value.trim();
+const FAKE=()=>document.getElementById('fake').value.trim();
+const NEG=()=>document.getElementById('neg').value.trim();
+
+const RAW=[
+ {cat:"松弛日常 · 朋友圈主粮",c:"",items:[
+  {n:"潮汕工夫茶席",loc:"潮汕老厝茶室 / 自宅茶台",p:"他正在潮汕老厝的茶室里泡工夫茶，提着朱泥壶往三只白瓷小杯里出汤，不是在拍照",h:"他是侧面对着镜头的，脸微微低着，眼睛看着手里的茶杯，能看到侧脸的睫毛和鼻梁轮廓，没有看向镜头",k:"穿着米白色亚麻立领衬衫，袖口挽起一道，面料挺括有质感",s:"背景是干净的白墙和木格窗，窗外有一丛绿竹，木桌上摆着一只竹制茶盘，茶盘上放着朱泥壶、三只薄胎白瓷小杯、一只玻璃公道杯和一把竹制茶则，旁边有一条叠得整齐的米色棉麻茶巾，桌角一小盆绿植，午后的阳光斜照进来，暖色调",tip:"★★最强差异化。器物必须写全（茶盘＋公道杯＋茶则＋茶巾），否则 AI 会让壶直接蹲桌上"},
+  {n:"广式早茶一盅两件",loc:"广州/深圳老式茶楼",p:"他正在老式茶楼里喝早茶，用筷子夹起一只虾饺，不是在拍照",h:"他是侧面对着镜头的，头略偏向左边，眼睛看着筷尖的虾饺，能看到四分之三侧脸和下颌线，没有看向镜头",k:"穿着浅灰色挺括亚麻衬衫，最上面一颗扣子开着",s:"背景是茶楼靠窗的卡座、木窗格和头顶的吊扇，桌上一壶菊普和两笼竹制蒸笼点心，隔壁卡座有模糊的老人在看报，上午的光从窗户照进来，暖色调",tip:"抬手的动态比端坐强十倍；这里出现筷子是合理的，因为是吃点心"},
+  {n:"老城改造咖啡馆",loc:"广州东山口 / 深圳华侨城 / 南头古城",p:"他正坐在老洋楼咖啡馆的窗边长桌旁翻一本摊开的书，不是在拍照",h:"他是侧面对着镜头的，头转向窗外，眼睛看着街上的行人，能看到侧脸轮廓和镜框的侧面，没有看向镜头",k:"穿着藏青色精纺针织polo，面料有质感",s:"桌上有一杯喝了一半的手冲和一个皮质笔记本，背景是干净的老砖墙和一块手写价目的小黑板，远处有两个模糊的客人，午后的自然光从老钢窗照进来，暖色调",tip:"最不费力的一张，但别坐成网红摆拍位"},
+  {n:"夜跑深圳湾",loc:"深圳人才公园 / 大沙河长廊 / 松山湖",p:"他正在入夜后的滨海步道上慢跑，不是在拍照",h:"是从侧后方跟着拍的，只看得到他的背影和后脑勺，头朝向跑道前方，画面里没有正脸",k:"穿着黑色专业速干运动T恤，剪裁合身",s:"背景是城市天际线的繁密灯火和春笋楼的轮廓，路边停着一辆共享单车，路灯的光打在他的肩线上，额头有汗光",tip:"鬓角与额头的汗光是关键真实感，别生成干爽状态"},
+  {n:"大排档夜宵",loc:"汕头 / 深圳潮汕夜宵街 / 东莞",p:"他正坐在露天大排档的桌边吃宵夜，不是在拍照",h:"他是侧面对着镜头的，头转向右边，眼睛看着桌上的小菜，能看到侧脸和耳廓，没有看向镜头",k:"穿着深蓝色精纺polo，面料有质感",s:"桌上一锅翻滚的砂锅粥和两碟小菜，背景是模糊的霓虹灯牌和别的食客，摊子的暖黄灯泡打在侧脸上，热闹的市井氛围",tip:"轻松有趣这条线的王牌；手必须有东西拿着，防手部畸形"},
+  {n:"潮汕牛肉火锅",loc:"潮州 / 汕头牛肉店",p:"他正坐在牛肉火锅桌前烫肉，长筷夹着一片吊龙准备下锅，不是在拍照",h:"他是侧面对着镜头的，脸微微低着，眼睛看着筷尖的肉片，能看到睫毛和鼻梁轮廓，没有看向镜头",k:"穿着米白色棉麻短袖，面料有肌理",s:"桌上摆着白瓷沙茶酱碟、几盘鲜切牛肉和一杯啤酒，锅里热气腾腾，旁边坐着模糊的同伴，吊灯的暖光从上方照下来",tip:"吊龙与沙茶酱是本地细节；别生成过度精致的摆盘"},
+  {n:"菜市场 / 水果摊",loc:"深圳 / 东莞 / 潮汕街市",p:"他正在早晨的老菜市场里挑菜，手提一个装着青菜的布袋，不是在拍照",h:"他是侧身对着镜头的，头转向左边的摊位，眼睛看着摊上的蔬菜，能看到侧脸轮廓，没有看向镜头",k:"穿着素白色精梳棉T恤，版型利落",s:"摊上是码得整齐的蔬菜和水果，旁边停着一辆电动车，头顶的棚布漏下几块光斑，远处有模糊的摊主，早晨的自然光",tip:"反差萌＋生活感，比任何摆拍都真实，是有趣这条线的关键牌"},
+  {n:"天台看晚霞",loc:"城中村天台 / 自家阳台",p:"他正站在老楼天台上看晚霞，手里拿着一罐冰啤酒，不是在拍照",h:"他是背对着镜头的，头微微仰起朝天，只看得到后背和后脑勺的逆光轮廓，画面里没有正脸",k:"穿着浅灰色挺括短袖衬衫",s:"旁边有水塔和晾着的衣物，墙边放着一盆绿植，背景是城市天际线和正在落下的橙红色晚霞，逆光",tip:"强逆光让脸偏暗只留轮廓光，比脸拍清楚更耐看"},
+  {n:"便利店门口",loc:"深圳 / 广州街头便利店",p:"他正站在街边便利店的屋檐下喝冷饮，不是在拍照",h:"他是侧面对着镜头的，头微微仰起，眼睛看着天上的云，能看到侧脸和鼻梁，没有看向镜头",k:"穿着深蓝色精纺polo",s:"背景是便利店的玻璃门和贴着的促销海报，旁边停着一辆共享单车，天上压着台风前翻滚的乌云，傍晚的光偏灰金",tip:"台风前的天是广东独有资产，异地人根本做不出这个氛围"}
+ ]},
+ {cat:"山野与海 · 探索感",c:"o",items:[
+  {n:"大鹏海岸线",loc:"深圳大鹏所城 / 西涌 / 较场尾",p:"他正站在大鹏海岸的礁石上吹海风，不是在拍照",h:"他是侧面对着镜头的，头微微偏右，眼睛看着远处的海面，能看到侧脸轮廓和眼镜的侧面，没有看向镜头",k:"穿着浅米色亚麻短袖衬衫，下摆自然垂着",s:"背景是翻涌的海面和远处的岸线，脚下的礁石上有水渍，下午的侧逆光打亮他的轮廓",tip:"海水要是黄绿到墨蓝，别生成三亚那种蒂芙尼蓝"},
+  {n:"东西涌徒步",loc:"深圳东西涌海岸线",p:"他正走在东西涌的礁石海岸小径上徒步，背着轻便登山包，不是在拍照",h:"是从前方拍的，他行进中回头，只看得到四分之三侧脸，眼睛看着身后的同伴，没有看向镜头",k:"穿着灰色专业速干T恤",s:"脚下是潮水打湿的礁石，远处是层叠的海岬，午后的海雾未散，光线柔和",tip:"回头一瞥＋行进感＝最强故事感；人物放小、环境占主导"},
+  {n:"梧桐山顶俯瞰",loc:"梧桐山 / 七娘山 / 东莞观音山",p:"他正站在山顶平台的岩石上俯瞰山谷，不是在拍照",h:"他是背对着镜头的，头朝画面深处看，只看得到后背和后脑勺，画面里没有正脸",k:"穿着素白色精梳棉T恤，版型利落",s:"脚下是延绵的丘陵和远处的城市轮廓，旁边放着一个登山包，天上有大朵白云投下的云影",tip:"体现体力与格局；植被必须是广东丘陵，别生成针叶林"},
+  {n:"南澳岛环岛路",loc:"汕头南澳岛 / 青澳湾",p:"他正站在南澳岛沿海公路的栏杆边吹风，不是在拍照",h:"他是侧面对着镜头的，头转向左侧，眼睛看着海面上的渔排，能看到右侧脸轮廓，没有看向镜头",k:"穿着藏青色精纺polo",s:"背景是环岛路的弧线和海面上成片的渔排，路边有一块白色指示牌，午后的阳光强烈，海面有细碎反光",tip:"渔排是粤东海标志物，北方和东南亚都没有"}
+ ]},
+ {cat:"潮汕人文 · 独家差异化",c:"o",items:[
+  {n:"潮州广济桥",loc:"潮州广济桥 / 韩江边",p:"他正走在潮州韩江边的步道上，不是在拍照",h:"他是侧面对着镜头的，头微微转向右边，眼睛看着江面上的广济桥，能看到侧脸轮廓，没有看向镜头",k:"穿着浅灰色挺括亚麻衬衫",s:"背景是广济桥的梭船和亭台、远处笔架山的轮廓，江边干净的石栏，傍晚的暖光斜照",tip:"梭船结构辨识度极高；建议远景做人小景大"},
+  {n:"汕头小公园骑楼",loc:"汕头小公园开埠区",p:"他正走在汕头小公园的放射状骑楼老街里，手里拿着一杯茶饮，不是在拍照",h:"他是侧面对着镜头的，头抬起看向斜上方，眼睛看着骑楼立面，只看得到左侧脸轮廓和下颌线，没有看向镜头",k:"穿着素白色精梳棉T恤，版型利落",s:"头顶是骑楼立面和褪色的商号招牌，地面湿着有反光，路边有水果摊和模糊的行人，午后光线浓郁",tip:"放射状街型全世界少有；别生成过度修缮的假古董感"},
+  {n:"广场轮渡",loc:"汕头广场轮渡 / 礐石风景区",p:"他正靠在轮渡的船舷上过江，不是在拍照",h:"他是侧面对着镜头的，头转向左边，眼睛看着对岸，能看到侧脸轮廓，海风吹乱头发，没有看向镜头",k:"穿着深蓝色精纺polo",s:"甲板上有救生圈和几个模糊的乘客，对岸是城市轮廓和港区的吊机，傍晚的金橙色光线铺在铁皮上",tip:"很生活化的真实场景，本地人一看就知道你真坐过"},
+  {n:"牌坊街夜逛",loc:"潮州牌坊街",p:"他正走在潮州牌坊街的石板路上，手里拿着一盒刚买的小吃，不是在拍照",h:"他是侧面对着镜头的，头转向右边的店铺，眼睛看着手里的纸盒，能看到侧脸，没有看向镜头",k:"穿着米白色棉麻短袖，面料有肌理",s:"两侧是牌坊和暖黄的灯笼串，街边有摊位和模糊的行人，夜里的灯光柔和",tip:"夜间人流要虚化，否则 AI 生成的人群会面目混乱"}
+ ]},
+ {cat:"成熟稳重 · 克制使用",c:"o",items:[
+  {n:"会议室讲解",loc:"公司 / 客户会议室",p:"他正在会议室里俯身指着桌上摊开的材料讲解，不是在拍照",h:"他是侧面对着镜头的，脸微微低着，眼睛看着桌上的材料，能看到侧脸轮廓和眼镜的侧面，没有看向镜头",k:"穿着深色精纺长袖衬衫，袖子卷到手肘",s:"桌上有一台笔记本电脑、几页打印稿和一杯茶，对面坐着模糊的同事，会议室明亮的环境光照亮侧脸",tip:"不系领带＋袖口微卷，比全套正装更可信也不装"},
+  {n:"出差 / 高铁站",loc:"深圳北站 / 潮汕站 / 宝安机场",p:"他正站在高铁站台上等车，单肩背着包、一手拉着登机箱，不是在拍照",h:"他是侧面对着镜头的，头转向右边，眼睛看着正在进站的列车，能看到侧脸轮廓，没有看向镜头",k:"穿着浅灰色精纺长袖衬衫",s:"站台上有指示牌和模糊的旅客，晨光透过顶棚的玻璃拉出长影",tip:"箱子务必让手握着把手，避免生成畸形行李"},
+  {n:"高层落地窗前",loc:"深圳福田 / 南山写字楼",p:"他正站在高层写字楼的落地窗前喝咖啡，不是在拍照",h:"是从侧后方拍的，只看得到侧脸轮廓和后脑勺，眼睛看着窗外的城市，画面里没有正脸",k:"穿着深色精纺针织polo",s:"窗外是开始亮灯的城市，玻璃上映着模糊的室内倒影，黄昏的光线冷暖交界",tip:"别做正面站姿；侧身＋看向下方的角度更有故事"}
+ ]},
+ {cat:"城市日常 · 过渡素材",c:"g",items:[
+  {n:"城市街道随行",loc:"深圳福田 / 南山 / 广州天河街边",p:"他正走在南方城市的行道树下，一手插兜一手拿着咖啡，不是在拍照",h:"是从侧后方跟着拍的，只看得到右侧脸轮廓，眼睛看着画面外的街角，画面里没有正脸",k:"穿着素白色精梳棉T恤，版型利落",s:"路边停着共享单车，树影光斑落在他身上，身后是模糊的车流和行人，午后的光从树叶间漏下来",tip:"树叶漏下的光斑是南方街道的关键质感，务必保留"},
+  {n:"深圳夜景高处",loc:"莲花山 / 深圳湾 / 欢乐海岸",p:"他正站在观景台边俯瞰城市夜景，手扶着栏杆，不是在拍照",h:"是从侧后方拍的，只看得到侧脸轮廓，眼睛看着远处的天际线，画面里没有正脸",k:"穿着深色精纺polo",s:"身后是连绵的灯海和霓虹，旁边有几个模糊的游客，夜晚的光在他轮廓上形成边缘光",tip:"大场景远景，人物偏小更真实，更像旅行随拍"}
+ ]}
+];
+
+
+
+
+
+
+
+function buildScroll(root){
+  let h='';
+  RAW.forEach(g=>{
+    h+='<div class="cat'+(g.c?' '+g.c:'')+'">'+g.cat+'</div><div class="grid">';
+    g.items.forEach((it,i)=>{
+      const id=g.cat+'_'+i;
+      h+='<div class="sc"><h4>'+it.n+'</h4><div class="loc">'+it.loc+'</div>'+
+         '<div class="p"><span class="lb">动作</span>'+it.p+
+         '<br><span class="lb hs">姿态</span>'+it.h+
+         '<br><span class="lb">服装</span>'+it.k+
+         '<br><span class="lb">背景杂物</span>'+it.s+'</div>'+
+         '<div class="tip">'+it.tip+'</div>'+
+         '<div class="wc" id="wc_'+id+'"></div>'+
+         '<div class="btns"><button class="cp" onclick="cpScene(\''+id+'\')">复制完整指令</button>'+
+         '<button class="cp gh" onclick="cpSimple(\''+id+'\')">复简版</button></div></div>';
+    });
+    h+='</div>';
+  });
+  root.innerHTML=h;
+}
+function find(id){
+  const a=id.split('_');
+  const gi=RAW.findIndex(x=>x.cat===a[0]);
+  return RAW[gi].items[+a[1]];
+}
+function poseOf(it){
+  const p=pick('pose');
+  return (p && p.length) ? p : it.h;
+}
+function full(it){
+  return "使用上传的参考照片，严格保持面部特征一致。"+IDB()+"。"+it.p+"。"+poseOf(it)+"。"+it.k+"。"+it.s+"。"+FAKE()+"。"+QTY()+"。"+NEG()+"。";
+}
+function simple(it){
+  return "使用上传的参考照片，严格保持面部特征一致。"+IDB()+"。"+it.p+"。"+poseOf(it)+"。"+FAKE()+"。"+NEG()+"。";
+}
+function updateWC(){
+  RAW.forEach(g=>g.items.forEach((it,i)=>{
+    const el=document.getElementById('wc_'+g.cat+'_'+i);
+    if(el) el.textContent='完整 '+full(it).length+' 字 · 简版 '+simple(it).length+' 字';
+  }));
+}
+function cpScene(id){
+  const it=find(id);
+  copy(full(it),'已复制完整指令（'+full(it).length+'字）');
+}
+function cpSimple(id){
+  const it=find(id);
+  copy(simple(it),'已复制简版，粘星绘后用AI润色扩展');
+}
+function copy(t,msg){
+  navigator.clipboard.writeText(t).then(()=>toast(msg||'已复制')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');document.body.removeChild(ta);toast(msg||'已复制');
+  });
+}
+function toast(m){
+  const el=document.getElementById('toast');
+  el.textContent=m;el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),1700);
+}
+function pick(g){
+  const c=document.querySelector('.chips[data-g="'+g+'"] .chip.on');
+  return c?c.getAttribute('data-v'):'';
+}
+function buildEmbed(){
+  const L=pick('light'),S=pick('shot'),A=pick('act'),SC=pick('scene');
+  const tone=(AUTO&&AUTO.dec)?'，整体色调与照片一致（'+AUTO.dec.tone+'）':'';
+  const txt=
+IDB()+'，'
++'被自然地放进这个'+SC.replace(/，.*/,'')+'里，'+L+'，'+S+'，'+A+'，'
++'他与画面的光照、色温、透视完全一致'+tone+'，脚下有与光源方向吻合的柔和影子，'
++'皮肤色温融入环境光而非独立的白皙，人物与背景的清晰度差异符合真实景深，'
++'像当时真的有人替他按下快门，毫无后期合成的贴片感，'
++QTY()+'。避免：'+NEG()+'，避免人物边缘与背景之间有明显的合成痕迹，避免人在不该站的位置（行车道中央、桌面上、虚空中）。竖幅3:4';
+  document.getElementById('out2').textContent=txt;
+  return txt;
+}
+function copyOut(){
+  const t=document.getElementById('out2').textContent;
+  if(t && t.indexOf('点上方')<0) copy(t,'已复制植入指令');
+  else buildEmbed(), setTimeout(()=>copy(document.getElementById('out2').textContent,'已复制植入指令'),60);
+}
+document.querySelectorAll('.chips').forEach(c=>{
+  c.querySelectorAll('.chip').forEach(b=>{
+    b.onclick=()=>{ c.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); b.classList.add('on'); updateWC(); };
+  });
+});
+/* ---------- 本地照片分析（纯前端 canvas，不联网） ---------- */
+let AUTO=null;
+const dropEl=document.getElementById('drop'),fileEl=document.getElementById('file');
+if(dropEl){
+  dropEl.onclick=()=>fileEl.click();
+  ['dragenter','dragover'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('over')}));
+  dropEl.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)loadImg(f);});
+  fileEl.onchange=e=>{const f=e.target.files[0];if(f)loadImg(f);};
+}
+function loadImg(f){
+  if(!/^image\//.test(f.type)){toast('这不是图片文件');return;}
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      document.getElementById('pimg').src=fr.result;
+      document.getElementById('pvw').style.display='block';
+      try{ AUTO=analyze(img); AUTO.dec=decide(AUTO); renderAna(AUTO); }
+      catch(err){ toast('浏览器限制了图片读取，请手动选参数'); }
+    };
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(f);
+}
+function analyze(img){
+  const W=120,H=Math.max(1,Math.round(120*img.height/img.width));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cx=cv.getContext('2d');cx.drawImage(img,0,0,W,H);
+  const d=cx.getImageData(0,0,W,H).data;
+  let n=0,sum=0,lr=0,rr=0,tr=0,br=0,R=0,B=0;const lum=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+    const L=.299*r+.587*g+.114*b;
+    lum.push(L);sum+=L;R+=r;B+=b;n++;
+    if(x<W/2)lr+=L;else rr+=L;
+    if(y<H/2)tr+=L;else br+=L;
+  }
+  lum.sort((a,b)=>a-b);
+  const half=n/2;
+  return {
+    ratio:img.width/img.height, avg:sum/n,
+    lrA:lr/half, rrA:rr/half, trA:tr/half, brA:br/half,
+    warmth:(R-B)/n, contrast:lum[Math.floor(n*.9)]-lum[Math.floor(n*.1)],
+    w:img.width, h:img.height
+  };
+}
+function decide(a){
+  const night=a.avg<72;
+  const dlr=a.lrA-a.rrA, dtb=a.trA-a.brA;
+  let light;
+  if(night) light='夜景·单点暖光';
+  else if(dlr>10) light='左侧逆光';
+  else if(dlr<-10) light='右侧逆光';
+  else if(dtb>14) light='顶部柔光';
+  else light='阴天漫射';
+  const shot=a.ratio>1.15?'全身·大场景':'七分身·右侧三分线';
+  const tone=a.warmth>12?'暖调':(a.warmth<-6?'冷调':'中性');
+  const soft=a.contrast<70?'画面反差柔和（光线较散）':'画面反差较大（光线较硬、方向感强）';
+  return {night:night,light:light,shot:shot,tone:tone,soft:soft};
+}
+function selectChip(g,t){
+  const c=document.querySelector('.chips[data-g="'+g+'"]');
+  if(!c)return;
+  c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent.trim()===t));
+}
+function renderAna(a){
+  const dir=a.lrA>a.rrA?'偏左':'偏右';
+  const gap=Math.abs(a.lrA-a.rrA).toFixed(1);
+  const meta=document.getElementById('ameta');
+  meta.style.display='flex';
+  meta.innerHTML=
+    '<span>尺寸 <b>'+a.w+'×'+a.h+'</b></span>'+
+    '<span>画幅 <b>'+(a.ratio>1.15?'横图':'竖图')+'</b></span>'+
+    '<span>平均亮度 <b>'+a.avg.toFixed(0)+'</b>（'+(a.dec.night?'偏暗/夜景':'明亮')+'）</span>'+
+    '<span>亮侧 <b>'+dir+'</b>（差 '+gap+'）</span>'+
+    '<span>色调 <b>'+a.dec.tone+'</b></span>'+
+    '<span>反差 <b>'+a.contrast.toFixed(0)+'</b></span>';
+  const box=document.getElementById('ana');
+  box.style.display='block';
+  const side=a.lrA>a.rrA?'左':'右';
+  box.textContent=
+    '【分析结果】\n'+
+    '· 画面亮的一侧在'+side+'边（左右亮度差 '+gap+'）→ 光应从'+side+'侧打来，照亮你的'+side+'半侧\n'+
+    '· 整体'+(a.dec.night?'偏暗，判定为夜景或弱光环境':'明亮，判定为白天')+'，'+a.dec.soft+'\n'+
+    '· 色调判定：'+a.dec.tone+'（色温值 '+(a.warmth>0?'+':'')+a.warmth.toFixed(1)+'）\n'+
+    '· 画幅建议：'+a.dec.shot+'\n'+
+    '\n【已自动为你选中】① 光位 → '+a.dec.light+'；② 景别 → '+a.dec.shot+'\n'+
+    '【仍需你手动点一下】④ 场景类型（照片里拍的是什么，只有你知道）';
+}
+function applyAuto(){
+  if(!AUTO){toast('先上传一张照片');return false;}
+  selectChip('light',AUTO.dec.light);
+  selectChip('shot',AUTO.dec.shot);
+  toast('已套用分析结果');
+  return true;
+}
+function genAndCopy(){
+  if(!applyAuto())return;
+  const t=buildEmbed();
+  copy(t,'已生成并复制植入指令');
+}
+function copyEl(id){
+  let t=document.getElementById(id).value;
+  t=t.replace('{ID}',IDB());
+  copy(t,'已复制');
+}
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById(b.dataset.t).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+buildScroll(document.getElementById('sceneList'));
+updateWC();
+['idb','qty','fake','neg'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('input',updateWC);
+});
+</script>
+</body>
+</html>

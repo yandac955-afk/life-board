@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段1 看板 · 阿达</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:#f5f6f8; color:#2b2f36; padding:20px; max-width:960px; margin:0 auto;
+  }
+  .header {
+    background:#1f6f4a; color:#fff; border-radius:14px; padding:20px 24px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .header h1 { font-size:22px; font-weight:700; }
+  .header .sub { font-size:14px; opacity:.9; }
+  .header .kpi { text-align:right; font-size:13px; line-height:1.7; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+  .card {
+    background:#fff; border-radius:14px; padding:18px 20px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .card h2 { font-size:16px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; }
+  .tag.daily { background:#e3f2e9; color:#1f6f4a; }
+  .tag.week  { background:#e8f0fb; color:#2563a8; }
+  .tag.stop  { background:#fdecec; color:#c0392b; }
+  .tag.review{ background:#f4ecfb; color:#7a4b9e; }
+  ul { list-style:none; }
+  li { padding:7px 0; border-bottom:1px dashed #eee; font-size:14.5px; line-height:1.55; display:flex; gap:8px; }
+  li:last-child { border-bottom:none; }
+  .dot { flex:none; width:20px; height:20px; border-radius:50%; background:#e3f2e9; color:#1f6f4a;
+         font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .dot.blue { background:#e8f0fb; color:#2563a8; }
+  .dot.red { background:#fdecec; color:#c0392b; }
+  .dot.purple { background:#f4ecfb; color:#7a4b9e; }
+  li b { color:#111; }
+  .muted { color:#8a8f98; font-size:12.5px; }
+  a { color:#2563a8; text-decoration:none; border-bottom:1px dashed #9db8d8; }
+  a:hover { border-bottom-style:solid; }
+  details { border:1px solid #eef0f3; border-radius:10px; padding:10px 14px; margin-top:10px; background:#fafbfc; }
+  details[open] { background:#fff; }
+  summary { cursor:pointer; font-weight:700; font-size:14.5px; }
+  .schedule { width:100%; border-collapse:collapse; font-size:14px; }
+  .schedule th { background:#f2f4f7; padding:7px 6px; font-size:12.5px; color:#5b6470; text-align:left; }
+  .schedule td { padding:8px 6px; border-top:1px solid #eef0f3; }
+  .day { font-weight:700; white-space:nowrap; }
+  .off { color:#9aa0aa; }
+  .stop li { border-bottom:1px dashed #f7e2e2; }
+  .footer { margin-top:16px; font-size:12.5px; color:#8a8f98; text-align:center; line-height:1.8; }
+  .num { font-size:26px; font-weight:800; color:#1f6f4a; }
+  .weekbar { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:12px; background:#f2f4f7; color:#5b6470; }
+  .pill.hi { background:#e3f2e9; color:#1f6f4a; font-weight:700; }
+  /* 动作卡 */
+  .moves { list-style:none; margin:0; padding:0; }
+  .moves li { display:flex; gap:12px; padding:9px 0; border-bottom:1px dashed #eef0f3; align-items:flex-start; }
+  .moves li:last-child { border-bottom:none; }
+  svg.fig { width:118px; flex:none; height:auto; background:#f8fafc; border:1px solid #e8ecf1; border-radius:8px; }
+  .mv-txt { flex:1; font-size:13.5px; line-height:1.65; }
+  .mv-txt b { color:#111; }
+  .warn { color:#c0392b; font-weight:600; }
+  .legend { font-size:12.5px; color:#5b6470; background:#f2f4f7; border-radius:8px; padding:7px 10px; margin:8px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>阶段 1 看板 · 🏁 收官（4 周完整跑完 10.10~11.08）</h1>
+    <div class="sub">W4 减载收官周 11.02~11.08 数据已入账 ｜ 阶段 2 已收官（12-13）：弹力带力量塑形 · 阶段 3 方向待定 · 完整数值见本机完整版</div>
+  </div>
+  <div class="kpi">
+    阶段收官 <span class="num">✅</span> 体重落目标区间<br>
+    连续打卡 <b>4</b> 周 ｜ 有氧 <b>3/3</b> ✅ ｜ 入睡 <b>01:10</b> ✅ ｜ 蛋白目标 126g
+  </div>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h2><span class="tag daily">W4 收官实况（11.02~11.08 口述）</span></h2>
+    <ul>
+      <li><span class="dot">⚖</span><div>体重收官落目标区间（具体数值已脱敏）；脚本按收官体重重算完成，蛋白 126g，薄荷预算+活动加回口径不变</div></li>
+      <li><span class="dot">🏃</span><div>有氧 <b>3/3 ✅</b>（降量后首周即达标）｜ 步数日均 <b>6,487</b> ⚠（目标 7,000，本周唯一未达标）｜ 入睡 <b>01:10 ✅</b>（≤01:15）</div></li>
+      <li><span class="dot">🍷</span><div>红线收官：啤酒 <b>0 ✅</b>、海鲜内脏浓汤 <b>0 ✅</b>、含糖饮料 <b>1</b>（横盘五周未清零）；蛋白 <b>3/7</b>（连续五周不达标）；夜间微饿（不触发上调）</div></li>
+      <li><span class="dot blue">🧪</span><div><b>4 项测试（阶段 2 基线）</b>：靠墙静蹲 <b>60 秒</b> ｜ 跪姿俯卧撑 <b>15 个</b> ｜ 单腿闭眼站立 <b>60 秒</b> ｜ 坐姿体前屈 <b>未测</b>（待补）</div></li>
+    </ul>
+    <div class="muted" style="margin-top:8px;">阶段 1 成绩单：体重连续下降、落目标区间（阶段目标完成约三成，具体数值已脱敏）；体脂复测待做。<b>遗留两项转阶段 2：蛋白 ≥110g 天数、含糖饮料清零。</b>就医三项未回报：<b>尿常规中段尿复查（连续四周挂账，本周必须去，血脂四项同趟）</b>、血压 14 天记录、11-06 症状自查数据（3 天早晚血压+静息心率）。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag week">W4 训练节奏存档（减载：量减、动作不变）</span></h2>
+    <table class="schedule">
+      <tr><th>日</th><th>有氧 30min（达标线 ×3）</th><th>其他</th></tr>
+      <tr><td class="day">一 11.02</td><td>快走/骑行 任选</td><td>—</td></tr>
+      <tr><td class="day">二 11.03</td><td>同上</td><td><a href="#a-band"><b>力量·A 弹力带</b></a> 或 <a href="#b-band"><b>B 徒手</b></a>（<b>组数减半</b>，如 3×12 → 2×12）</td></tr>
+      <tr><td class="day">三 11.04</td><td>同上</td><td>—</td></tr>
+      <tr><td class="day">四 11.05</td><td>同上（本周达标线 3 天，多余的日子想做就做）</td><td><a href="#mobility">睡前灵活 10min</a>（本周灵活 ×3）</td></tr>
+      <tr><td class="day">五 11.06</td><td>同上</td><td>—</td></tr>
+      <tr><td class="day">六 11.07</td><td class="off">休</td><td>🧪 <b>测试日（记入档案）</b>：静蹲计时 / 跪姿俯卧撑 / 单腿闭眼站立 / 坐姿体前屈</td></tr>
+      <tr><td class="day off">日 11.08</td><td class="off">休</td><td class="off"><b>周日晚收官复盘：7 个数 + 4 项测试 + 阶段总结</b></td></tr>
+    </table>
+    <div class="weekbar">
+      <span class="pill hi">有氧 ×3 达标线（再降一档）</span><span class="pill">力量 ×2 · 组数减半</span><span class="pill">灵活 ×3</span><span class="pill">周末测试日</span>
+    </div>
+    <div class="muted" style="margin-top:6px;">减载周=给身体吸收 3 周训练的窗口，练得轻是<b>安排</b>不是偷懒。动作卡照旧（A/B 自选）。测试别提前练「应试」，照常一周，周末正常发挥即可。</div>
+  </div>
+
+  <div class="card stop">
+    <h2><span class="tag stop">红线（踩了要记账）</span></h2>
+    <ul>
+      <li><span class="dot red">酒</span><div><b>啤酒一口不碰</b>（上周反弹 2 次 ⚠，医嘱原文是「戒」）——推酒预案：<b>「体检尿酸超标，医生不让喝啤酒」</b>，实话且最省事；白酒红酒能推就推</div></li>
+      <li><span class="dot red">嘌呤</span><div>海鲜贝类、动物内脏、浓肉汤火锅汤 → <b>不点</b>（上周 0 ✅）；豆制品每周 ≤2 次</div></li>
+      <li><span class="dot red">糖油</span><div>奶茶/可乐/果汁、油炸、糕点 → <b>不碰</b>（含糖饮料连续四周 1~2 次，<b>本周清零，阶段内最后一次提</b>）</div></li>
+      <li><span class="dot red">饿</span><div>晚上饿 → 加餐挪傍晚；<b>睡前 3 小时</b>闭嘴不进食</div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag review">✅ 阶段 2 已启动（11-15）→ 已收官（12-13 W4 复盘）</span></h2>
+    <ul>
+      <li><span class="dot blue">🏁</span><div><b>阶段 2 收官（12-13）</b>：体重横盘（数值已脱敏）、有氧端阶段最高 ✅；入睡回退 → 回撤重建；蛋白与含糖饮料列阶段 3 并列头号问题；4 项收官测试未报 → <b>阶段 3 方向待定</b>（下次收数 12-20 20:00）</div></li>
+      <li><span class="dot purple">💪</span><div><b>弹力带力量塑形为主</b>：A 版课表转主力，组数从减载档恢复 + 渐进负荷 ≤10%/周，结合圆肩/骨盆前倾/扁平足纠正</div></li>
+      <li><span class="dot purple">🏃</span><div><b>有氧 3~4 天让位</b>：维持 30min 心率 ≤135 档起步（医嘱 5 天框架不破，达标线弹性）</div></li>
+      <li><span class="dot purple">😴</span><div><b>入睡终点 00:35 转入阶段 2</b>：前移 15~20 分钟/周，从 ≤01:10 起算</div></li>
+      <li><span class="dot purple">🥩</span><div><b>蛋白主攻与红线口径不变</b>：早餐 2 蛋+1 奶焊死；含糖饮料清零继续</div></li>
+      <li><span class="dot blue">1</span><div>第 1 周详细计划以收官体测数据 + W4 测试基线出；第 2-4 周按实际进度调——比一次性发 4 周通用模板准</div></li>
+    </ul>
+    <div class="muted" style="margin-top:8px;">验收五步：本表与「档案补充信息表」交管家验收。<b>就医催办</b>：①尿常规中段尿复查（本周必须去，血脂四项同趟）；②血压早晚记录满 14 天；③11-06 症状自查数据回报——血压/心率数据到位前不重启调参讨论。</div>
+  </div>
+
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h2>🏋️ 动作卡（点表格里的「A 版力量 / 睡前灵活」就是跳到这儿）</h2>
+  <div class="legend">图例：<b style="color:#2563a8;">蓝线</b>=弹力带｜<b style="color:#2e7d32;">绿箭头</b>=发力/动作方向｜<b style="color:#c0392b;">⚠</b>=易错点。示意图为侧面简笔，以「感觉对」为准，疼就停。</div>
+
+  <details id="a-band" open>
+    <summary>A 版 · 弹力带课表（A/B 按当天情况自选）</summary>
+    <ul class="moves">
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="110" cy="26" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M110 36 V82 M110 82 L98 112 M110 82 L122 112 M110 44 L82 62 M110 44 L138 62" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M82 62 Q110 48 138 62" fill="none" stroke="#2563a8" stroke-width="3" stroke-dasharray="5 4"/>
+          <path d="M78 62 L62 62 M142 62 L158 62" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M69 57 L62 62 L69 67 M151 57 L158 62 L151 67" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>1 · 弹力带平拉 ×15（热身）</b><br>带子绕到背后肩胛处，双手在胸前把带子水平拉开。<br><span class="warn">⚠ 沉肩别耸肩；拉开时胸口顶开，肘微屈不锁死。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="52" cy="62" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M55 68 L50 112 M55 68 Q66 98 76 106 M76 106 L80 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="142" cy="86" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M149 90 L204 104 M146 92 L140 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M92 80 L124 80" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M118 75 L125 80 L118 85" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>2 · 毛毛虫爬行 ×5（热身）</b><br>站立弯腰，手往前爬到最远成平板，再倒爬回脚边。<br><span class="warn">⚠ 爬到最远时腰不塌（夹臀收腹）；回程不站起来，手直接倒爬回去。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <rect x="178" y="14" width="9" height="10" fill="#90a4ae"/>
+          <circle cx="85" cy="32" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M85 42 V78 M85 78 L74 112 M85 78 L96 112 M85 48 L118 76" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="182" y1="20" x2="120" y2="78" stroke="#2563a8" stroke-width="3"/>
+          <path d="M60 60 Q84 42 108 58" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <path d="M101 52 L109 58 L100 62" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>3 · 弹力带伐木 3×10/边</b><br>带子固定高处，斜着拉向对侧髋部，像砍柴。<br><span class="warn">⚠ 发力顺序=转髋→转胸→带手臂，不是用手拽；腰背挺直别弓。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="80" cy="38" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M80 48 V86 M80 86 L142 90 M80 86 L142 98 M80 54 L112 62" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="143" y1="94" x2="114" y2="63" stroke="#2563a8" stroke-width="3"/>
+          <path d="M110 64 L96 72" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M102 66 L95 72 L103 75" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>4 · 弹力带坐姿划船 3×12~15</b><br>坐地伸腿，带绕脚掌，拉向腹部。<span style="color:#5b6470;">（先拉后推：这个练完再进推类）</span><br><span class="warn">⚠ 先把胸口立起来再拉；肘贴身往肋骨后收，肩胛发力不是手腕拽。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="48" cy="34" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M48 44 V78 M48 78 L40 112 M48 78 L56 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="150" cy="50" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M150 60 L158 84 L128 90 L128 112 M152 62 L182 70" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M144 56 L170 64" stroke="#2563a8" stroke-width="3"/>
+        </svg>
+        <div class="mv-txt"><b>5 · 弹力带深蹲 3×12~15</b><br>带绕肩背后，蹲到大腿接近平行再站起。<br><span class="warn">⚠ 膝盖对脚尖、主动往外撑别内扣；蹲不到深就坐凳子（箱式：碰凳即起）。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="124" cy="50" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M120 58 L88 86 M88 86 L82 112 M88 86 L98 112 M114 62 L124 92" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="121" y1="60" x2="99" y2="110" stroke="#2563a8" stroke-width="3"/>
+          <path d="M84 92 L60 96" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M68 90 L60 96 L69 100" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>6 · 弹力带早安式 3×12（髋铰链补课）</b><br>带踩脚下绕肩后，屁股往后推、上身前倾，再靠臀发力站直。<br><span class="warn">⚠ 是「往后坐」不是「弯腰低头」；全程背平；起身时想象夹臀把人顶回来。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="58" cy="70" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M65 74 L170 96 M85 86 L85 112 M95 88 L120 70" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="121" y1="70" x2="192" y2="100" stroke="#2563a8" stroke-width="3"/>
+          <path d="M124 68 L138 58" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M130 60 L139 57 L136 66" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>7 · 俯卧撑 + 交替弹力带划船 超级组 3×（8+8）</b><br>撑位一手按地，另一手把脚边的带子拉向肋骨，换边。<br><span class="warn">⚠ 双脚踩宽防骨盆左右翻；支撑手撑实不塌肩；腰腹全程绷住。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="58" cy="78" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M66 82 L170 98 M90 88 L90 112 M168 100 L172 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>8 · 平板支撑 收尾</b><br>肘撑地，从头到脚一条直线。<br><span class="warn">⚠ 夹臀收腹，腰不塌不撅；抖了就结束，不求久。</span></div>
+      </li>
+    </ul>
+    <div class="muted" style="margin-left:0;margin-top:8px;">全程不憋气（血压）；先动作质量不追重量。完整讲解 → <a href="健身与饮食计划-阶段1.md">计划文件「功能力量课表」节</a></div>
+  </details>
+
+  <details id="b-band">
+    <summary>B 版 · 徒手课表（零器械也能练）</summary>
+    <ul class="moves">
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="52" cy="62" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M55 68 L50 112 M55 68 Q66 98 76 106 M76 106 L80 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="142" cy="86" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M149 90 L204 104 M146 92 L140 112" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M92 80 L124 80" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M118 75 L125 80 L118 85" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>1 · 毛毛虫爬行 ×5（热身）</b><br>同 A 版第 2 个动作。<br><span class="warn">⚠ 腰不塌；回程手倒爬回去。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="112" cy="38" r="22" fill="none" stroke="#cfd8dc" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <circle cx="112" cy="26" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M112 36 L114 62 M114 62 L96 86 L96 112 M114 62 L156 98 L160 112 M104 46 L116 62" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>2 · 开合跳 30 秒 ×2（热身）</b><br>跳起分腿、手上举，落地回位。<br><span class="warn">⚠ 落地屈膝缓冲，膝盖对脚尖别内八。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="101" cy="32" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M100 42 L97 60 M97 60 L95 86 L95 112 M97 60 L152 96 L156 112 M100 48 L112 66" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M155 96 L155 108" stroke="#cfd8dc" stroke-width="2"/>
+        </svg>
+        <div class="mv-txt"><b>3 · 反向弓步 3×10/边</b><br>一条腿向后撤、下沉，前腿发力站回。（W3 的弓步蹲用同一张图，往前迈即可）<br><span class="warn">⚠ 重心全在前腿，后腿只是支柱轻点地；前膝对脚尖不内扣；上身立直别前趴。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="46" cy="86" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M54 90 L120 68 M120 68 L132 84 L134 112 M120 68 L170 58" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M120 62 V52" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M115 57 L120 51 L125 57" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>4 · 单腿臀桥 3×8/边</b><br>一腿踩地，另一腿伸直，顶髋到身体成直线。<br><span class="warn">⚠ 顶起夹臀，骨盆保持水平别歪；腰别反弓——臀收紧就停。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="58" cy="70" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M65 74 L170 96 M85 86 L85 112 M110 88 L128 68" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M128 68 L140 60" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M134 60 L141 59 L137 67" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>5 · 俯卧撑 3×（max-2）+ 撑位交替抬手 ×6/边</b><br>俯卧撑标准/跪姿按能力；撑住后交替前伸手。<br><span class="warn">⚠ 交替抬手时身体不晃（自重版抗旋转）；塌腰、耸肩都算错。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="55" cy="80" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M62 84 L140 96 M62 84 L38 70 M140 96 L195 86" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>6 · 超人式 3×10</b><br>趴地，手脚同时轻抬离地。<br><span class="warn">⚠ 抬到背有张力就停，别猛仰头；腰有压力 → 换鸟狗式（见下）。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="72" cy="82" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M78 86 L138 90 M85 112 L85 104 M140 112 L140 102 M80 96 L48 88 M140 98 L192 100" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>7 · 鸟狗式（超人式的替换动作）+ 侧平板、死虫式收尾</b><br>四点跪姿，对侧手脚同时伸平。<br><span class="warn">⚠ 背平得像桌面，手脚只抬到与背齐平；髋不转不歪。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="80" cy="74" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M92 84 L172 104 M92 84 L92 112 M92 84 L84 56" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>8 · 当天有氧</b><br>酒店跑步机快走 30~40 分钟，或户外快走。<br><span class="warn">⚠ 心率 113~145；医嘱 5 天有氧不因出差断。</span></div>
+      </li>
+    </ul>
+  </details>
+
+  <details id="mobility">
+    <summary>睡前灵活 10 分钟（踝 → 髋 → 胸椎，对扁平足/骨盆前倾/圆肩）</summary>
+    <ul class="moves">
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <rect x="190" y="18" width="10" height="96" fill="#90a4ae"/>
+          <line x1="10" y1="114" x2="190" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="103" cy="47" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M106 56 L104 92 M104 92 L150 112 M105 58 L146 80 M104 92 L86 106 L68 106" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M156 80 L180 80" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M173 74 L181 80 L173 86" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>1 · 踝背屈 ×10/边（扁平足重点）</b><br>弓步跪姿，前脚离墙一拳，膝盖往墙方向找。<br><span class="warn">⚠ 前脚跟全程踩死不离地；膝盖冲二三脚趾方向，别内扣。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="100" cy="42" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M104 52 L108 92 M108 92 L160 112 M108 92 L105 108 L88 108" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M114 98 L138 98" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M131 93 L139 98 L131 103" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>2 · 髋屈肌拉伸 30 秒/边（骨盆前倾）</b><br>半跪弓步，后腿膝盖落地，整体往前移一点。<br><span class="warn">⚠ 先收腹夹臀，再往前顶——顺序不能反；大腿根酸=对的，腰酸=塌了，退回来。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="58" cy="80" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M64 84 L150 96 M144 96 L168 80 L146 62 M144 96 L162 74 L142 58 M66 82 L100 52" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M72 74 Q96 58 100 54" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <path d="M93 52 L101 53 L95 60" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>3 · 胸椎 open book ×10/边（圆肩头前伸）</b><br>侧卧屈膝叠腿，上面的手像翻书一样向后打开。<br><span class="warn">⚠ 双膝全程贴地不翻开；头跟着手转；开到胸椎转不动就回，腰别代偿。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="70" cy="92" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M78 96 L88 112 M138 98 L146 112 M80 100 Q114 72 146 98" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M84 100 Q114 118 144 100" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <path d="M84 100 Q114 74 144 100" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="4 4"/>
+        </svg>
+        <div class="mv-txt"><b>4 · 猫牛式 ×10 收尾</b><br>四点跪姿，呼气拱背、吸气放腰，交替。<br><span class="warn">⚠ 一节一节动脊柱，幅度小没关系；动作慢，配合呼吸。</span></div>
+      </li>
+    </ul>
+    <div class="muted" style="margin-top:8px;">做完正好闭灯睡觉，接入睡前移流程。</div>
+  </details>
+
+  <details id="later">
+    <summary>后续周新增动作（第 2~3 周才用，先存档）</summary>
+    <ul class="moves">
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="108" cy="34" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M108 44 V82 M108 82 L98 112 M108 82 L118 112 M108 44 L92 20 M108 44 L124 20" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="92" y1="20" x2="96" y2="110" stroke="#2563a8" stroke-width="3"/>
+          <line x1="124" y1="20" x2="120" y2="110" stroke="#2563a8" stroke-width="3"/>
+        </svg>
+        <div class="mv-txt"><b>弹力带推举 3×12（第 2 周）</b><br>带踩脚下，从肩侧推过头顶。<br><span class="warn">⚠ 推起时肋骨别翻、腰别凹；核心收紧再推。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <rect x="186" y="34" width="9" height="60" fill="#90a4ae"/>
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="78" cy="36" r="8" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M78 46 V80 M78 80 L70 112 M78 80 L86 112 M78 50 L104 52 M104 52 L96 42" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="186" y1="42" x2="97" y2="43" stroke="#2563a8" stroke-width="3"/>
+          <path d="M102 54 L86 60" stroke="#2e7d32" stroke-width="2.5"/>
+          <path d="M92 55 L85 60 L93 64" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+        </svg>
+        <div class="mv-txt"><b>弹力带面拉 3×15（第 3 周，圆肩王牌）</b><br>面对锚点，带拉向脸两侧。<br><span class="warn">⚠ 肘高于手，拉到肩胛挤 1 秒再慢慢放回。</span></div>
+      </li>
+      <li>
+        <svg class="fig" viewBox="0 0 220 130">
+          <line x1="10" y1="114" x2="210" y2="114" stroke="#cfd8dc" stroke-width="2"/>
+          <circle cx="72" cy="82" r="7" fill="none" stroke="#37474f" stroke-width="3"/>
+          <path d="M78 86 L138 90 M85 112 L85 104 M140 112 L140 102 M80 96 L48 88 M140 98 L192 100" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="mv-txt"><b>鸟狗式 3×10/边（第 3 周，核心抗伸展）</b><br>对侧手脚同时伸平，停 2 秒。<br><span class="warn">⚠ 背平如桌面；腰往下塌=抬太高了，收回来。</span></div>
+      </li>
+      <li>
+        <div class="mv-txt"><b>弓步蹲 3×10/边（第 3 周）</b><br>同 B 版「反向弓步」的图，改为向前迈步。<br><span class="warn">⚠ 同样：前膝对脚尖，后腿别借力。</span></div>
+      </li>
+    </ul>
+  </details>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h2>📁 文件导航（点开直达，不用找）</h2>
+  <ul>
+    <li><span class="dot blue">📋</span><div><a href="健身与饮食计划-阶段1.md"><b>健身与饮食计划-阶段1.md</b></a> —— 详细版：动作组数、外食指南、两套课表、硬约束自检</div></li>
+    <li><span class="dot blue">📈</span><div><a href="fitness_progress.md"><b>fitness_progress.md</b></a> —— 进度档案：基线数字、每周记录、调整日志</div></li>
+    <li><span class="dot blue">🗣️</span><div><a href="档案补充信息表-T3.md"><b>档案补充信息表-T3.md</b></a> —— 你的口述原话（口味/酒局/体态/目标）</div></li>
+    <li><span class="dot blue">📊</span><div><a href="../数据/健康数据.md"><b>数据/健康数据.md</b></a> —— 健康数据台账（每周截图数据入这里）</div></li>
+    <li><span class="dot blue">🏥</span><div><a href="../数据/体检报告/体检要点与趋势.md"><b>数据/体检报告/体检要点与趋势.md</b></a> —— 两年体检趋势与医嘱（计划依据）</div></li>
+  </ul>
+  <div class="muted" style="margin-top:8px;">每周日 20:00 会自动提醒你报复盘 7 个数。</div>
+</div>
+
+<div class="footer">
+  详细数据以各文件为准，点上面导航直达 ｜ 本计划为通用健康成年人参考，特殊人群请先就医；如有不适立即停止并咨询医生。
+</div>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(){
+    var t = document.querySelector(a.getAttribute('href'));
+    if (t && t.tagName === 'DETAILS') t.open = true;
+  });
+});
+</script>
+</body>
+</html>

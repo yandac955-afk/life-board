@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>护肤执行看板 · 双场景</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --line:rgba(0,0,0,.12);
+    --t1:#2c2c2a; --t2:#5f5e5a; --t3:#888780;
+    --teal-bg:#e1f5ee; --teal-t:#0f6e56;
+    --amber-bg:#faeeda; --amber-t:#854f0b;
+    --coral-bg:#faece7; --coral-t:#993c1d;
+    --green-bg:#eaf3de; --green-t:#3b6d11;
+    --blue-bg:#e6f1fb; --blue-t:#185fa5;
+    --gray-bg:#f1efe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t1);padding:24px 16px;line-height:1.6;}
+  .wrap{max-width:760px;margin:0 auto;}
+  h1{font-size:18px;font-weight:600;margin-bottom:4px;}
+  .sub{font-size:12px;color:var(--t3);margin-bottom:16px;}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .tab-btn{flex:1;padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--t2);cursor:pointer;font-weight:500;}
+  .tab-btn.on{background:var(--teal-bg);color:var(--teal-t);border-color:var(--teal-t);}
+  .panel{display:none;}
+  .panel.on{display:block;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;}
+  .card h2{font-size:14px;font-weight:600;margin-bottom:10px;}
+  .step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+  .dot{flex:none;width:22px;height:22px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .dot.t{background:var(--teal-bg);color:var(--teal-t);}
+  .dot.g{background:var(--gray-bg);color:var(--t2);}
+  .dot.b{background:var(--blue-bg);color:var(--blue-t);}
+  .step p{font-size:13px;}
+  .step .opt{color:var(--t3);}
+  .badge{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;margin-bottom:8px;}
+  .b-blue{background:var(--blue-bg);color:var(--blue-t);}
+  .b-amber{background:var(--amber-bg);color:var(--amber-t);}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;}
+  .mini{border-radius:10px;padding:12px 14px;}
+  .mini h3{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .mini p{font-size:12px;color:var(--t2);}
+  .m-amber{background:var(--amber-bg);} .m-amber h3{color:var(--amber-t);}
+  .m-coral{background:var(--coral-bg);} .m-coral h3{color:var(--coral-t);}
+  .m-green{background:var(--green-bg);} .m-green h3{color:var(--green-t);}
+  .rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;}
+  .rules li{font-size:12.5px;color:var(--t2);margin-left:18px;margin-bottom:4px;}
+  .check{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;}
+  .check p{font-size:13px;}
+  .box{flex:none;width:15px;height:15px;border:1.5px solid var(--t3);border-radius:4px;margin-top:3px;}
+  .foot{font-size:11.5px;color:var(--t3);text-align:center;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>护肤执行看板 · 双场景</h1>
+  <p class="sub">依据《护肤计划-基线》v1.3（含 12-13 补记七）· 小李复核 · 每月 1 号自动提醒库存 · 双周复查 12-13 第一期已做，下次 12-27</p>
+
+  <div class="tabs">
+    <button class="tab-btn on" id="btn-home" onclick="show('home')">宿舍 · 日常</button>
+    <button class="tab-btn" id="btn-trip" onclick="show('trip')">出差 · 在外</button>
+  </div>
+
+  <div class="panel on" id="panel-home">
+
+    <div class="card">
+      <span class="badge b-blue">本月唯一新增</span>
+      <h2>每天早上一支防晒，涂完才出门</h2>
+      <!-- 2026-10-27 口径纠错（贾维斯工单 P0-3，阿达裁决破例）：原值「宝拉 SPF30（办公室）／安热沙（外勤）」→ 新值「安热沙小金瓶（全场景主力）」。依据：护肤计划-基线.md 2026-10-22 补记五——宝拉与湿热+油皮不合、一擦整层掉，换下封存（11-12 月转干复测），安热沙升全场景主力。 -->
+      <div class="check"><div class="box"></div><p><b>安热沙小金瓶</b>（全场景主力防晒）——<b>一元硬币大小，脸+脖子</b>，量不能减</p></div>
+      <div class="check"><div class="box"></div><p>每层等干再叠：精华约 1 分钟 → PM 乳约 2-3 分钟 → 防晒 5-10 分钟（滑而不粘）</p></div>
+      <div class="check"><div class="box"></div><p>轻拍+单向抹开，<b>不打圈搓</b>；出门前纸巾轻按自查，按出残留 = 没成膜</p></div>
+    </div>
+
+    <div class="card">
+      <h2>早 · 4 步基础 + 2 步可选</h2>
+      <div class="step"><span class="dot t">1</span><p>清水洗脸（出油重的夏天用氨基酸洗面奶）</p></div>
+      <div class="step"><span class="dot t">2</span><p>水杨酸精华（<b>12-13 复查起隔天用</b>；不用那天直接跳到 PM 乳）</p></div>
+      <div class="step"><span class="dot t">3</span><p>适乐肤 PM 乳——黄豆大小就够，拍匀</p></div>
+      <div class="step"><span class="dot b">4</span><p><b>防晒</b>：安热沙小金瓶（全场景，办公室+外勤统一）</p></div>
+      <div class="step"><span class="dot g">5</span><p class="opt">可选：防晒成膜后玉米爽身粉按压定妆——粉扑轻沾半面，手背抖掉浮粉，T 区为主</p></div>
+      <div class="step"><span class="dot g">6</span><p class="opt">可选：想要气色时薄涂素颜霜 02（宝拉已封存，素颜霜按需要偶用即可）</p></div>
+    </div>
+
+    <div class="card">
+      <h2>晚 · 3-4 步</h2>
+      <div class="step"><span class="dot g">1</span><p>氨基酸洗面奶（把防晒和散粉洗干净）</p></div>
+      <div class="step"><span class="dot g">2</span><p>紫熨斗眼霜（先涂，占住眼周）</p></div>
+      <div class="step"><span class="dot g">3</span><p>A 醇晚霜（避开眼周；脱皮刺痛当晚停用）</p></div>
+      <div class="step"><span class="dot g">4</span><p><b>PM 乳封边（12-13 复查起必做）</b>——水杨酸不用那天也照做</p></div>
+    </div>
+
+    <div class="grid3">
+      <div class="mini m-amber"><h3>外勤日</h3><p>安热沙补涂：每 2-3 小时补涂；纸巾按汗再补；避 11-15 点暴晒；回家尽早洗脸</p></div>
+      <div class="mini m-coral"><h3>应酬当晚</h3><p>只做两步：洗面奶 + PM 乳。A 醇和水杨酸停一晚，多喝水</p></div>
+      <div class="mini m-green"><h3>复购节点</h3><p>防晒约每月 1 支；A 醇/精华/乳液约 2-3 个月。粉扑每周洗</p></div>
+    </div>
+
+  </div>
+
+  <div class="panel" id="panel-trip">
+
+    <div class="card">
+      <span class="badge b-amber">行李极简</span>
+      <h2>出差带这 5 件就够（2-3 天短途）</h2>
+      <div class="check"><div class="box"></div><p>氨基酸洗面奶（旅行装）</p></div>
+      <div class="check"><div class="box"></div><p>适乐肤 PM 乳（早晚通用，一瓶顶两用）</p></div>
+      <div class="check"><div class="box"></div><p><b>安热沙小金瓶</b>（出差全程主力防晒，防水防汗补涂快）</p></div>
+      <div class="check"><div class="box"></div><p>玉米爽身粉 + 干净粉扑（油光救急）</p></div>
+      <div class="check"><div class="box"></div><p>一次性洗脸巾（酒店毛巾别上脸）</p></div>
+      <div class="check"><div class="box"></div><p class="opt" style="color:var(--t3);">可带可不带：水杨酸精华（3 天内出差可停）；A 醇晚霜（短途建议停，省得刺激又占行李）</p></div>
+    </div>
+
+    <div class="card">
+      <h2>出差早 · 3 步</h2>
+      <div class="step"><span class="dot t">1</span><p>洗面奶洗脸（一次性洗脸巾按干）</p></div>
+      <div class="step"><span class="dot t">2</span><p>PM 乳薄涂打底</p></div>
+      <div class="step"><span class="dot b">3</span><p><b>安热沙</b>——一元硬币大小，等 5-10 分钟成膜再出门</p></div>
+    </div>
+
+    <div class="card">
+      <h2>出差晚 · 2-3 步</h2>
+      <div class="step"><span class="dot g">1</span><p>洗面奶洗干净（防晒+散粉残留都要走）</p></div>
+      <div class="step"><span class="dot g">2</span><p>PM 乳（走了一天日晒出汗，保湿别省）</p></div>
+      <div class="step"><span class="dot g">3</span><p class="opt">可选：带了 A 醇就照常用，没带就跳过，不用焦虑</p></div>
+    </div>
+
+    <div class="grid3">
+      <div class="mini m-amber"><h3>走访途中</h3><p>每 2-3 小时补一次安热沙；纸巾按干汗再补；车里备一支；帽子/遮阳板硬防晒优先</p></div>
+      <div class="mini m-coral"><h3>应酬规则不变</h3><p>当晚只做「洗面奶 + PM 乳」，功效成分全停；次日正常流程</p></div>
+      <div class="mini m-green"><h3>回来第一晚</h3><p>正常晚间流程接回，A 醇停了几天就从低频恢复，不用补课</p></div>
+    </div>
+
+  </div>
+
+  <div class="card" style="border-color:var(--teal-t);">
+    <h2>📷 肤质跟踪节奏</h2>
+    <div class="check"><div class="box"></div><p><b>双周复查，每 2 周一轮</b>：晨起素颜自然光，正面 + 侧面 + 舌苔三张同日拍——<b>12-13 第一期已做</b>，下次 <b>12-27</b>（自动化「生活-肤质舌苔双周复查」接手）</p></div>
+    <div class="check"><div class="box"></div><p><b>12-13 复查结论</b>：出油未退回，嘴唇偏干 + 两颊略不匀=转干信号 → 水杨酸改隔天 + PM 乳封边必做，试两周（v1.3 补记七）</p></div>
+    <div class="check"><div class="box"></div><p>例外：爆痘、泛红加重、脱皮——随时拍随时发，不等周期</p></div>
+  </div>
+
+  <div class="rules">
+    <h2 style="font-size:13px;font-weight:600;margin-bottom:8px;">两条场景通用铁律</h2>
+    <li>防晒量永远是标准量（一元硬币），粘和油都靠「等成膜 + 散粉」解决，不减量</li>
+    <li>持续爆痘、眉周鼻翼反复脱屑发红、不明红疹 → 挂皮肤科，看板不代替诊断</li>
+  </div>
+
+  <p class="foot">细节与依据见：方案\护肤计划-基线.md（v1.3 补记七）· 小李（成分循证）复核 · 小七制</p>
+</div>
+
+<script>
+function show(id){
+  document.getElementById('panel-home').classList.toggle('on', id==='home');
+  document.getElementById('panel-trip').classList.toggle('on', id==='trip');
+  document.getElementById('btn-home').classList.toggle('on', id==='home');
+  document.getElementById('btn-trip').classList.toggle('on', id==='trip');
+}
+</script>
+</body>
+</html>

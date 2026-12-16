@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>茶饮看板 · 阿达</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#f5f6f8; color:#2b2f36; padding:20px; max-width:960px; margin:0 auto;
+  }
+  .header { background:#7a4b2a; color:#fff; border-radius:14px; padding:20px 24px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .header h1 { font-size:21px; font-weight:700; }
+  .header .sub { font-size:13.5px; opacity:.92; margin-top:4px; line-height:1.7; }
+  .header .kpi { text-align:right; font-size:13px; line-height:1.8; }
+  .num { font-size:24px; font-weight:800; color:#ffd9a8; }
+  .nav { margin-top:12px; font-size:13px; color:#5b6470; background:#fff; border-radius:10px; padding:9px 14px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .nav a { color:#2563a8; text-decoration:none; border-bottom:1px dashed #9db8d8; margin-right:14px; }
+  .nav a:hover { border-bottom-style:solid; }
+  /* 标签页 */
+  .tabs { display:flex; gap:10px; margin-top:16px; }
+  .tab { flex:1; text-align:center; padding:12px 0; border-radius:12px; cursor:pointer;
+    font-size:15.5px; font-weight:800; background:#fff; color:#5b6470; box-shadow:0 1px 3px rgba(0,0,0,.06);
+    border:2px solid transparent; user-select:none; }
+  .tab.on-gf { background:#7a4b2a; color:#fff; }
+  .tab.on-ys { background:#1f6f4a; color:#fff; }
+  .page { display:none; }
+  .page.show { display:block; }
+  .zone-title { margin:20px 0 12px; font-size:18px; font-weight:800; display:flex; align-items:center; gap:10px; }
+  .zone-title .bar { width:6px; height:22px; border-radius:3px; }
+  .tag { font-size:11px; font-weight:700; padding:2px 9px; border-radius:10px; white-space:nowrap; }
+  .tag.main   { background:#f7e3ce; color:#a3611b; }
+  .tag.am     { background:#e3f2e9; color:#1f6f4a; }
+  .tag.pm     { background:#e8f0fb; color:#2563a8; }
+  .tag.night  { background:#e6e3f5; color:#5b4a9e; }
+  .tag.stop   { background:#fdecec; color:#c0392b; }
+  .tag.care   { background:#fdf3d7; color:#9a7507; }
+  .tag.spare  { background:#f2f4f7; color:#5b6470; }
+  .tag.stock  { background:#e3f2e9; color:#1f6f4a; }
+  .tag.need   { background:#fdecec; color:#c0392b; }
+  .tag.scene  { background:#f4ecfb; color:#7a4b9e; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#fff; border-radius:14px; padding:16px 18px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:14px; }
+  .card h3 { font-size:15.5px; margin-bottom:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card .why { font-size:12.5px; color:#8a8f98; margin:4px 0 10px; line-height:1.6; }
+  .kv { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .kv td { padding:6px 4px; border-top:1px dashed #eee; vertical-align:top; }
+  .kv tr:first-child td { border-top:none; }
+  .kv td.k { color:#5b6470; white-space:nowrap; width:88px; font-size:12.5px; font-weight:700; }
+  .kv td.v b { color:#111; }
+  .kv td.v .warn { color:#c0392b; font-weight:600; }
+  table.stock { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.stock th { background:#f2f4f7; padding:7px 8px; font-size:12.5px; color:#5b6470; text-align:left; }
+  table.stock td { padding:8px; border-top:1px solid #eef0f3; vertical-align:top; line-height:1.55; }
+  table.stock td b { color:#111; }
+  .redline ul { list-style:none; }
+  .redline li { padding:7px 0; border-bottom:1px dashed #f7e2e2; font-size:14px; line-height:1.6; display:flex; gap:8px; }
+  .redline li:last-child { border-bottom:none; }
+  .dot { flex:none; width:20px; height:20px; border-radius:50%; background:#fdecec; color:#c0392b;
+         font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .footer { margin-top:20px; font-size:12.5px; color:#8a8f98; text-align:center; line-height:1.9; }
+  .note { font-size:12.5px; color:#8a8f98; margin-top:8px; line-height:1.6; }
+  .section-note { font-size:13px; color:#5b6470; margin:-6px 0 12px; line-height:1.7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🍵 茶饮看板 · 阿达</h1>
+    <div class="sub">体质口径：<b>阳虚兼湿热、夹痰湿</b>（问卷+实测+舌象互证，置信度较高）｜12-13 双周复查：<b>白苔回潮</b>——祛湿方恢复排班，新增睡前安神茶｜下次复查 12-27</div>
+  </div>
+  <div class="kpi">
+    15:00 咖啡因硬线<br>
+    全天水+淡茶 ≥<span class="num">2000</span>ml<br>
+    23:00 后只喝白水
+  </div>
+</div>
+
+<div class="nav">
+  📁 <a href="茶饮方案-基线.md">茶饮方案-基线（细节与依据）</a>
+  <a href="看板-阶段1.html">阶段1健身看板</a>
+  <a href="../档案.md">档案</a>
+  <a href="../生活管家总看板.html">管家总看板</a>
+</div>
+
+<div class="tabs">
+  <div class="tab on-gf" id="tab-gf" onclick="showPage('gf')">☕ 功夫茶区</div>
+  <div class="tab" id="tab-ys" onclick="showPage('ys')">🌿 养生茶区</div>
+</div>
+
+<!-- ================= 页一：功夫茶区 ================= -->
+<div class="page show" id="page-gf">
+
+  <div class="card">
+    <h3>⏰ 一天时点速览</h3>
+    <table class="kv">
+      <tr><td class="k">07:00 起床</td><td class="v"><b>温水 300~500ml</b>（白水，不是茶）——先水后茶，空腹不碰茶和咖啡</td></tr>
+      <tr><td class="k">早餐后~14:30</td><td class="v"><b>单丛主场</b>；红茶降温天替换——咖啡因欲望全在这个窗口解决</td></tr>
+      <tr><td class="k">午后~15:00</td><td class="v">六堡/熟普淡泡 或 单丛续淡尾水，14:30 后开始收浓</td></tr>
+      <tr><td class="k"><b>15:00 硬线</b></td><td class="v">之后只有：六堡/熟普<b>淡泡尾水</b>、养生茶区的无咖啡因配方；咖啡同理 ≤15:00</td></tr>
+      <tr><td class="k">晚餐后~22:30</td><td class="v">同一份茶喝到尾水（你的习惯，保留）；22:30 收</td></tr>
+      <tr><td class="k">23:00 后</td><td class="v">只喝白水，小口；睡前别大量饮水防夜尿</td></tr>
+    </table>
+  </div>
+
+  <div class="section-note">只改浓度不改习惯：<b>投茶减 1/3、前 3 道 10 秒内快出汤、续水拉长</b>。潮汕泡法照旧。</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>桂花六堡 <span class="tag main">日常主推</span><span class="tag pm">午后~晚</span></h3>
+      <div class="why">为什么是主力：温性对阳虚，六堡祛湿消滞对痰湿湿热，桂花温中提香——陈皮降级后它的位置顶上了；后发酵越泡越淡，天然适配「一份喝到睡前」</div>
+      <table class="kv">
+        <tr><td class="k">投茶</td><td class="v">盖碗 <b>5g</b>（潮汕标准减 1/3）</td></tr>
+        <tr><td class="k">洗茶</td><td class="v">沸水洗 <b>1 道</b>（陈味重可洗 2 道，倒快）</td></tr>
+        <tr><td class="k">出汤</td><td class="v">前 3 道 <b>10 秒内</b>快出，之后顺延续水</td></tr>
+        <tr><td class="k">时点</td><td class="v">午后到晚餐后随便喝；<b>15:00 前别泡太浓</b>——浓的欲望留到上午单丛</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>凤凰单丛 <span class="tag am">上午专属</span></h3>
+      <div class="why">为什么挪到上午：咖啡因中高，四款里最提神；你「浓了心跳快、睡不着」的记录都指向它浓泡——保留欲望、锁定窗口</div>
+      <table class="kv">
+        <tr><td class="k">投茶</td><td class="v">盖碗 <b>5g</b>（标准 7~8g 减 1/3）</td></tr>
+        <tr><td class="k">出汤</td><td class="v">沸水、<b>前 3 道 10 秒内</b>快出，别闷——闷一秒香变涩</td></tr>
+        <tr><td class="k">时点</td><td class="v"><b>早餐后 ~ 14:30</b>，只在这窗口喝；14:30 后只续淡尾水</td></tr>
+        <tr><td class="k">红线</td><td class="v">不空腹、不晚间、不加量——「会饿」就是浓度信号</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>熟普 <span class="tag pm">午后~晚</span></h3>
+      <div class="why">为什么适合：性温（阳虚友好）、消滞（外食油腻后）、淡泡尾水浸出物极低（晚间友好）——与六堡轮换着喝，别腻</div>
+      <table class="kv">
+        <tr><td class="k">投茶</td><td class="v">盖碗 <b>5g</b></td></tr>
+        <tr><td class="k">洗茶</td><td class="v">沸水洗 <b>1 道</b></td></tr>
+        <tr><td class="k">出汤</td><td class="v">前 3 道 10 秒内快出，后面续水拉长</td></tr>
+        <tr><td class="k">时点</td><td class="v">午后~晚餐后；尾水到 22:30 收</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>红茶 <span class="tag am">上午·降温天</span></h3>
+      <div class="why">为什么备着：全发酵性温，降温天、空调房久坐、受凉时的上午暖身首选</div>
+      <table class="kv">
+        <tr><td class="k">投茶</td><td class="v"><b>3~4g</b>（红茶叶细，比乌龙少）</td></tr>
+        <tr><td class="k">水温</td><td class="v"><b>85~90°C</b>，沸水晾半分钟</td></tr>
+        <tr><td class="k">出汤</td><td class="v"><b>5~10 秒</b>快出，闷久必酸涩</td></tr>
+        <tr><td class="k">时点</td><td class="v">上午；不加糖不加奶精</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="zone-title"><span class="bar" style="background:#c0392b"></span>功夫茶红线</div>
+  <div class="card redline">
+    <ul>
+      <li><span class="dot">1</span><div><b>15:00 咖啡因硬线</b>：红茶、单丛只进上午；咖啡 ≤15:00、不空腹、不加糖不加植脂末</div></li>
+      <li><span class="dot">2</span><div><b>不空腹喝茶</b>：起床先温水，茶咖啡都在饭后（胆囊 + 你「喝浓会饿」双信号）</div></li>
+      <li><span class="dot">3</span><div><b>浓茶不碰</b>：血压偏高观察期 + 心跳加快实测——投茶减 1/3、快出汤是保命不是讲究</div></li>
+      <li><span class="dot">4</span><div><b>浓茶不解酒</b>：酒精+浓茶双重心跳加快，酒局后只喝温水</div></li>
+      <li><span class="dot">5</span><div><b>23:00 后只喝白水</b>（现有习惯，保持）；22:30 停茶水</div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= 页二：养生茶区 ================= -->
+<div class="page" id="page-ys">
+
+  <div class="zone-title"><span class="bar" style="background:#1f6f4a"></span>组合配方（按你体质的适配度分三梯队，共 12 个）</div>
+
+  <div class="card">
+    <h3>第一梯队 · 日常主力（最对症，可长期轮换）</h3>
+    <table class="kv">
+      <tr><td class="k">① 祛湿主力 <span class="tag main">湿热+痰湿直击</span></td><td class="v"><b>茯苓 15g + 炒薏米 15g + 杭白菊 5g</b>，煮 20 分钟，<b>每周 4~5 天</b>（全方偏凉，阳虚底子留缓冲；连喝一周停 2 天）<br><span class="warn">阿福方原版撤 2 味：甘草 3g（血压红线）｜陈皮 2g（长痘期）</span><br><span style="color:#1f6f4a;font-size:12.5px;">12-13 复查舌苔白厚回潮 → <b>恢复本排班</b>（阿达确认「都按建议」）</span></td></tr>
+      <tr><td class="k">② 祛湿温和版</td><td class="v"><b>茯苓 8g + 炒薏米 10g</b>（不加菊花），煮 15~20 分钟——不明显上火的日子喝这个，更温和，与①隔天轮换</td></tr>
+      <tr><td class="k">③ 健脾打底 <span class="tag stock">在库·10-22 到货</span></td><td class="v"><b>茯苓 10g + 莲子 10g + 芡实 10g + 干山药（淮山）10g</b>（四神料），煮 30~40 分钟当水喝，料也可吃——性平健脾，直击<b>阳虚脾弱</b>这个主证（10-21 舌象胖大齿痕互证），秋冬打底。<b>小窍门</b>：莲子芡实硬，提前泡 1 小时再煮更糯；去芯莲子没问题——健脾主力在莲子肉，要清心火时杭白菊顶上（10-22 阿达购入去芯款）</td></tr>
+      <tr><td class="k">④ 晚间茶瘾 <span class="tag night">无咖啡因</span></td><td class="v">六堡/熟普<b>尾水淡泡</b> 或 <b>玫瑰花 2~3 朵</b>（顺带疏肝）——晚餐后到 22:30 的"想喝点什么"</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🌙 睡前安神 · 茶方 6 <span class="tag night">无咖啡因</span><span class="tag main">12-13 新增</span></h3>
+    <div class="why">为什么这么配：酸枣仁是药食同源里安神的头号选项；茯苓安神的同时继续祛湿，一举两得；百合润燥。全方不燥不寒，压得住「阳虚夹湿」这个底子</div>
+    <table class="kv">
+      <tr><td class="k">配方</td><td class="v"><b>炒酸枣仁 8~10g（拍碎）+ 茯苓 5g + 百合 5g</b>，可选红枣 1 颗掰开；<b>不加糖</b></td></tr>
+      <tr><td class="k">泡法</td><td class="v">沸水焖 <b>20 分钟</b>，或小火煮 10 分钟</td></tr>
+      <tr><td class="k">时点</td><td class="v"><b>21:00~22:00</b>，睡前 60~90 分钟，<b>200ml 左右</b>——多了半夜起夜更睡不好；喝完漱口</td></tr>
+      <tr><td class="k">频率</td><td class="v">需要时喝，每周 3~5 次即可，不用天天</td></tr>
+      <tr><td class="k">红线</td><td class="v">不加甘草（血压）｜不加糖｜22:30 后只留白水</td></tr>
+    </table>
+    <div class="note">茶只搭把手：真正决定睡得好不好的是入睡时间。连喝两周没感觉 → 不加量，回到作息那条线。</div>
+  </div>
+
+  <div class="card">
+    <h3>第二梯队 · 按需场景（身体发信号才上）</h3>
+    <table class="kv">
+      <tr><td class="k">⑤ 乌发养发 <span class="tag stock">核查通过</span></td><td class="v"><b>江中黑芝麻核桃黑豆粉：早餐配一勺</b>。配料表已核：✅蔗糖 0（赤藓糖醇）✅无植脂末 ✅黑桑葚粉/黑枸杞粉自带花青素 ✅钠低对血压友好；⚠️黑豆粉排第一（<b>一勺封顶</b>）、蛋白质 5.5g/100g 偏低（补蛋白靠蛋奶）<br><span style="color:#8a8f98;font-size:12.5px;">热量账移交饮食计划（T3）：一勺约 10g ≈ 40 千卡/碳水 8g，记薄荷「早餐·乌发粉」。<b>预期管理</b>：减缓进展不逆转，大头是睡眠前移+蛋白。🔴 何首乌偏方不碰</span></td></tr>
+      <tr><td class="k">⑥ 疏肝缓压 <span class="tag scene">压力日</span></td><td class="v"><b>玫瑰花 5~6 朵 + 杭白菊 2~3 朵</b>，80°C 焖 5 分钟——紧张焦虑的下午/晚上（问卷 4 分项）；菊花防玫瑰偏温上火，每周 3~4 次</td></tr>
+      <tr><td class="k">⑦ 暖身驱寒 <span class="tag stop">12-13 起暂停</span></td><td class="v"><b>生姜 2~3 片 + 红枣 1~2 颗掰开</b>（不加糖），煮 5 分钟或焖 10 分钟——降温天/受凉后的<b>上午</b>，每周 2~3 次；<b>长痘期间停</b>（温燥）。<br><span class="warn">舌苔白厚回潮期先停：湿重时喝偏温燥的方等于帮倒忙，等湿退或明显受寒（淋雨、吹冷风、手脚冰凉）再喝</span></td></tr>
+      <tr><td class="k">⑧ 菊普消滞 <span class="tag pm">含咖啡因·15:00 前</span></td><td class="v"><b>杭白菊 3 朵 + 熟普 4g</b> 淡泡快出汤——油腻重的那天午后，清热+消滞一次到位</td></tr>
+      <tr><td class="k">⑨ 降火祛痘 <span class="tag scene">长痘/口苦</span></td><td class="v"><b>杭白菊 5 朵</b>单泡，85°C 焖 5 分钟，连喝 2~3 天，退了就停；白天版可加薄荷 1g 增清凉</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>第三梯队 · 备用应急（症状来了才用，好了就停）</h3>
+    <table class="kv">
+      <tr><td class="k">⑩ 应酬消食 <span class="tag need">需补货</span></td><td class="v"><b>山楂 3~5 片 + 炒麦芽 5g</b>，沸水焖 10 分钟——大餐/酒局当晚或次日；<b>不空腹</b>（山楂酸）。下次酒局前买齐</td></tr>
+      <tr><td class="k">⑪ 咽痒备用</td><td class="v"><b>桔梗 3g + 甘草 1 片 + 杭白菊 3 朵</b>，煮或焖 10 分钟——嗓子痒、痰多时用；<b>甘草别超 1 片</b>，症状消就停</td></tr>
+      <tr><td class="k">⑫ 口气急救</td><td class="v"><b>薄荷 1~2g（后下）+ 杭白菊 3 朵</b>，盖盖焖 3 分钟——饭局/见客户前 30 分钟，压口气；白天用，睡前不喝</td></tr>
+    </table>
+    <div class="note">标「需补货」的方子：料没到位前不启动，齐了口述一声，我把标签转绿。</div>
+  </div>
+
+  <div class="zone-title"><span class="bar" style="background:#a3611b"></span>按需补货清单（方案有、柜里没有，按场景买不囤货）</div>
+  <div class="card">
+    <table class="kv">
+      <tr><td class="k">山楂 + 炒麦芽</td><td class="v">配「应酬消食」——酒局前买，不急</td></tr>
+      <tr><td class="k">生姜 + 红枣</td><td class="v">配「暖身驱寒」——姜做菜就有，红枣随手</td></tr>
+      <tr><td class="k">桂花（散装）</td><td class="v">非必需：桂花六堡自带桂花香，想纯桂花泡水再买</td></tr>
+    </table>
+    <div class="note">喝完再补，别一次囤齐放过期。</div>
+  </div>
+
+  <div class="zone-title"><span class="bar" style="background:#1f6f4a"></span>茶料明细（9 味在库：放多少、泡多久、什么时候喝）</div>
+  <div class="card">
+    <table class="stock">
+      <tr><th style="width:70px">茶料</th><th style="width:110px">用量 / 泡法</th><th>什么时候喝、注意什么</th><th style="width:86px">状态</th></tr>
+      <tr>
+        <td><b>茯苓</b></td>
+        <td><b>5~15g</b>，掰小块，<b>煮 15~20 分钟</b>（泡水溶出差，能煮别泡）</td>
+        <td>利水渗湿、健脾，性平不伤阳——你的祛湿<b>第一主力</b>，比薏米温和。白天任意</td>
+        <td><span class="tag stock">在库·主力</span></td>
+      </tr>
+      <tr>
+        <td><b>炒薏米</b></td>
+        <td><b>10~15g</b>，煮 15 分钟或沸水焖 20 分钟</td>
+        <td>利湿（炒过寒性减）。<b>薏米算主食碳水，每天一份封顶</b>，别当水喝</td>
+        <td><span class="tag stock">在库·主力</span></td>
+      </tr>
+      <tr>
+        <td><b>杭白菊</b></td>
+        <td><b>3~5 朵</b>，85°C 焖 3~5 分钟</td>
+        <td>性微寒，清热降火——长痘、口苦、眼干、上火时的灭火器，正好对冲湿热；阳虚底子别天天喝</td>
+        <td><span class="tag stock">在库·按需</span></td>
+      </tr>
+      <tr>
+        <td><b>玫瑰花</b></td>
+        <td><b>5~6 朵</b>，80°C 焖 5 分钟</td>
+        <td>疏肝理气——对上你问卷「紧张焦虑 4 分、易受惊吓 4 分」；压力大的下午或晚上，无咖啡因</td>
+        <td><span class="tag stock">在库·按需</span></td>
+      </tr>
+      <tr>
+        <td><b>陈皮</b></td>
+        <td>≤<b>1.5g</b>（两小片），每周 ≤2~3 次</td>
+        <td><span class="tag stop">实测长痘</span> 温燥助湿热——<b>长痘期间停用</b>，消停期小量配熟普；平时别碰</td>
+        <td><span class="tag care">限频</span></td>
+      </tr>
+      <tr>
+        <td><b>甘草</b></td>
+        <td>1~2 片，仅调味</td>
+        <td><span class="tag stop">血压红线</span> 甘草酸→水钠潴留→<b>升血压</b>，舒张压偏高观察期：<b>不做日常茶，不连续喝</b>。只在咽痒方里当配角（≤1 片）</td>
+        <td><span class="tag care">红线盯紧</span></td>
+      </tr>
+      <tr>
+        <td><b>桔梗</b></td>
+        <td><b>3~5g</b>，煮或焖 10 分钟</td>
+        <td>宣肺利咽祛痰——<b>备用位</b>：咽痒、痰多、嗓子不舒服时入咽痒方；好了就停，日常不喝</td>
+        <td><span class="tag spare">备用</span></td>
+      </tr>
+      <tr>
+        <td><b>薄荷</b></td>
+        <td>干品 <b>1~2g</b>，<b>后下</b>（关火前放）盖盖焖 3 分钟</td>
+        <td>疏散风热、利咽——风热感冒初期、口气重时用；性凉，阳虚少用；<b>睡前不喝</b>（清凉提神）</td>
+        <td><span class="tag spare">备用</span></td>
+      </tr>
+      <tr>
+        <td><b>荷叶</b></td>
+        <td>—</td>
+        <td><span class="tag stop">实测便溏·停用</span> 性凉滑伤脾阳，喝完大便稀——<b>收进柜子别用</b>。刮油需求用饮食控制解决，不靠它</td>
+        <td><span class="tag stop">停用</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="zone-title"><span class="bar" style="background:#c0392b"></span>养生茶红线</div>
+  <div class="card redline">
+    <ul>
+      <li><span class="dot">草</span><div><b>甘草不日常</b>：升血压，你舒张压偏高观察期——只在咽痒方当 1 片配角，平时不碰</div></li>
+      <li><span class="dot">荷</span><div><b>荷叶已停用</b>：喝完便溏是脾阳在抗议，收柜子</div></li>
+      <li><span class="dot">皮</span><div><b>陈皮长痘期停</b>：消停期也只准 ≤1.5g、每周 2~3 次</div></li>
+      <li><span class="dot">凉</span><div><b>祛湿方别天天</b>：全方偏凉，每周 4~5 天 + 连喝一周停 2 天，听身体反馈</div></li>
+      <li><span class="dot">停</span><div><b>备用方「好了即停」</b>：咽痒方、薄荷方都是症状药，不是日常水</div></li>
+      <li><span class="dot">发</span><div><b>何首乌不碰</b>：一切含何首乌的乌发偏方都有肝毒性，白头发靠睡眠+蛋白+黑豆桑椹这条正路，不走偏方</div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">
+  体质初评：阳虚兼湿热夹痰湿 · 10-21 舌象复核互洽（置信度较高）｜性质：养生参考，不是医学诊断，持续不适就医<br>
+  库存更新规则：喝完或新买 → 口述一句 → 小七更新本页｜本板依据 <a href="茶饮方案-基线.md" style="color:#2563a8">茶饮方案-基线.md</a>（T5）· v1.3 2026-12-13（双周复查：白苔回潮、祛湿恢复、新增茶方 6）｜阿福方核查记录见方案第七节
+</div>
+
+<script>
+  function showPage(p) {
+    var gf = document.getElementById('page-gf'), ys = document.getElementById('page-ys');
+    var tgf = document.getElementById('tab-gf'), tys = document.getElementById('tab-ys');
+    if (p === 'ys') {
+      ys.classList.add('show'); gf.classList.remove('show');
+      tys.className = 'tab on-ys'; tgf.className = 'tab';
+      location.hash = 'yangsheng';
+    } else {
+      gf.classList.add('show'); ys.classList.remove('show');
+      tgf.className = 'tab on-gf'; tys.className = 'tab';
+      location.hash = 'gongfu';
+    }
+    window.scrollTo(0, 0);
+  }
+  // 打开时按锚点定位（支持 #yangsheng 直达养生页）
+  if (location.hash.indexOf('yangsheng') !== -1) { showPage('ys'); }
+</script>
+
+</body>
+</html>

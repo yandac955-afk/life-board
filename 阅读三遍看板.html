@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阅读三遍看板 · 阿达</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1f2937; padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header h1 { font-size: 26px; letter-spacing: 1px; }
+  header .meta { font-size: 12px; color: #6b7280; margin: 6px 0 10px; }
+  header .rules {
+    background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #6366f1;
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.7; margin-bottom: 14px;
+  }
+  header .rules b { color: #4338ca; }
+  #search {
+    width: 100%; max-width: 360px; padding: 8px 12px; font-size: 14px;
+    border: 1px solid #d1d5db; border-radius: 8px; outline: none; background: #fff;
+  }
+  #search:focus { border-color: #6366f1; }
+
+  .board { display: grid; grid-template-columns: 40% 33% 27%; gap: 14px; margin-top: 16px; align-items: start; }
+  @media (max-width: 980px) { .board { grid-template-columns: 1fr; } }
+
+  .col { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
+  .col1 { border-top: 4px solid #3b82f6; }
+  .col2 { border-top: 4px solid #f59e0b; }
+  .col3 { border-top: 4px solid #10b981; }
+  .col h2 { font-size: 16px; margin-bottom: 4px; }
+  .col .hint { font-size: 12px; color: #6b7280; line-height: 1.6; margin-bottom: 10px; }
+  .col h3 { font-size: 14px; margin: 16px 0 6px; color: #374151; }
+
+  /* 听书队列卡片 */
+  .book {
+    display: flex; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb;
+    border-radius: 10px; margin-bottom: 8px; background: #fafafa; position: relative;
+  }
+  .book .rank {
+    flex: 0 0 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 13px;
+    font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    background: #9ca3af;
+  }
+  .book.top1 .rank { background: #d97706; }
+  .book.top2 .rank { background: #64748b; }
+  .book.top3 .rank { background: #a16207; }
+  .book.top1 { background: #fffbeb; border-color: #fcd34d; border-left: 4px solid #d97706; }
+  .book.top2 { background: #f8fafc; border-left: 4px solid #64748b; }
+  .book.top3 { background: #fffdf5; border-left: 4px solid #a16207; }
+  .book .t { font-size: 14px; font-weight: 600; }
+  .book .why { font-size: 12px; color: #4b5563; line-height: 1.6; margin-top: 4px; }
+  .badges { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .b { font-size: 11px; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+  .b.ok    { background: #dcfce7; color: #166534; }
+  .b.open  { background: #dbeafe; color: #1e40af; }
+  .b.new   { background: #fee2e2; color: #991b1b; }
+  .b.time  { background: #fef3c7; color: #92400e; }
+  .b.spec  { background: #ede9fe; color: #5b21b6; }
+  .b.wait  { background: #f3f4f6; color: #4b5563; border: 1px dashed #9ca3af; }
+  .b.done  { background: #d1fae5; color: #065f46; }
+  .bar { height: 5px; background: #e5e7eb; border-radius: 4px; margin-top: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #3b82f6; border-radius: 4px; }
+  .pct { font-size: 11px; color: #6b7280; margin-top: 3px; }
+
+  /* 记号区（暂不能听） */
+  .locked-zone .book { background: #f9fafb; border: 1px dashed #d1d5db; opacity: .92; }
+  .locked-zone .book .t { color: #6b7280; }
+  .lock-group-label { font-size: 12px; color: #6b7280; margin: 10px 0 6px; font-weight: 600; }
+  .unlock {
+    margin-top: 7px; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #d1d5db; background: #fff; color: #6b7280;
+  }
+  .unlock:hover { border-color: #6366f1; color: #4338ca; }
+  .book.unlocked { background: #ecfdf5; border: 1px solid #6ee7b7; }
+  .book.unlocked .t { color: #065f46; }
+
+  /* 第 2 遍路径卡片 */
+  .path-book { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .path-book .t { font-size: 14px; font-weight: 700; }
+  .path-book .state { font-size: 12px; color: #92400e; margin: 5px 0 9px; line-height: 1.6; }
+  .path-book table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .path-book th, .path-book td { border: 1px solid #fde68a; padding: 5px 6px; text-align: left; vertical-align: top; line-height: 1.55; }
+  .path-book th { background: #fef3c7; white-space: nowrap; }
+  .path-book .skip { margin-top: 8px; font-size: 12px; color: #6b7280; line-height: 1.6; }
+  .next-hint {
+    border: 1px dashed #d1d5db; border-radius: 10px; padding: 10px 12px;
+    font-size: 12px; color: #6b7280; line-height: 1.7; background: #fafafa;
+  }
+
+  /* 第 3 遍 */
+  .flow { list-style: none; margin-bottom: 10px; }
+  .flow li { font-size: 12.5px; line-height: 1.7; padding: 6px 0 6px 26px; position: relative; border-bottom: 1px dashed #e5e7eb; }
+  .flow li::before {
+    content: attr(data-n); position: absolute; left: 0; top: 7px; width: 18px; height: 18px;
+    border-radius: 50%; background: #10b981; color: #fff; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .empty-zone { border: 1px dashed #a7f3d0; background: #f0fdf4; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #065f46; line-height: 1.8; }
+
+  /* 书池条 */
+  .pool {
+    margin-top: 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 14px; border-top: 4px solid #8b5cf6;
+  }
+  .pool h2 { font-size: 15px; margin-bottom: 8px; }
+  .pool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 800px) { .pool-grid { grid-template-columns: 1fr; } }
+  .pool .blk { font-size: 12.5px; line-height: 1.8; color: #374151; }
+  .pool .blk b { color: #6d28d9; }
+  .pool .blk ul { padding-left: 18px; }
+
+  footer { margin-top: 14px; font-size: 11.5px; color: #9ca3af; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>📚 阅读三遍看板</h1>
+  <div class="meta">数据截至 2026-11-29 官方网关同步 ｜ 微信读书官方网关（v1.0.6）｜ 本机文件 · 不上传 ｜ 由小七更新</div>
+  <div class="rules">
+    <b>听</b> = 第 1 遍（只判断有没有用，不做记录）　→　<b>开始划线</b> = 第 2 遍（每章必填：一个动作 + 一条反驳）　→　<b>回听已划部分</b> = 第 3 遍<br>
+    听完一本书 → 跟我说「听完了」，我把书从队列挪进第 2 遍并排定制路径；第 2 遍读完 → 跟我说，我把你的划线和笔记按书汇总进第 3 遍。
+  </div>
+  <input id="search" type="text" placeholder="🔍 搜书名，只过滤显示，不改数据">
+</header>
+
+<main class="board">
+
+  <!-- ============ 第 1 遍 ============ -->
+  <section class="col col1">
+    <h2>🎧 第 1 遍 · 听书队列</h2>
+    <div class="hint">同一时间只有一本在听。前 3 名 = 当前推荐顺序，按「你现在的状态能不能读完」排的。本周主攻：象与骑象人（时间控是否听完待阿达确认）。</div>
+
+    <div id="queue">
+      <div class="book top1" data-name="为什么精英都是时间控">
+        <div class="rank">1</div>
+        <div class="info">
+          <div class="t">为什么精英都是时间控</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b wait">⚠️ 11-21 后未动 · 状态待确认</span></div>
+          <div class="why">累计听 5 小时 36 分钟。听完说一声挪第 2 遍区排路径；若没听完就换了象与骑象人，两本同听违反「一次只一本」，自己裁决一下。</div>
+        </div>
+      </div>
+
+      <div class="book top2" data-name="象与骑象人">
+        <div class="rank">2</div>
+        <div class="info">
+          <div class="t">象与骑象人（全新升级版）</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b open">🎧 当前主攻（11-25）</span></div>
+          <div class="why">本周 1 小时 38 分钟，11-25 还在听——时间控之后你自然接上的。理智是骑象人、情绪本能是大象：卡点③的正解模型。</div>
+        </div>
+      </div>
+
+      <div class="book top3" data-name="一分钟导师">
+        <div class="rank">3</div>
+        <div class="info">
+          <div class="t">一分钟导师</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b done">10-20 已用赠币解锁 ✅</span></div>
+          <div class="why">已用赠币解锁（10-20），排队第 4 位。管理缺口第二本《格鲁夫给经理人的第一课》也已买入（10-25），见队列第 12 位。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="分心不是我的错">
+        <div class="rank">4</div>
+        <div class="info">
+          <div class="t">分心不是我的错</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b open">已开读 31 分钟</span><span class="b done">10-09 已领</span></div>
+          <div class="why">哈洛韦尔（ADHD 顶尖专家，自身患者）著，丁凡译。章标题（聪明却一事无成／生活一团糟事事拖延）几乎就是你「一堆事想逃开」的镜像。先卸自责，再谈方法。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="思考快与慢 思考，快与慢">
+        <div class="rank">5</div>
+        <div class="info">
+          <div class="t">思考，快与慢</div>
+          <div class="badges"><span class="b ok">可听</span><span class="b spec">特殊协议：读为主 · 听做复习</span></div>
+          <div class="why">框架密度全书架最高，但概念硬、篇幅厚。状态恢复之后再进攻；用读进攻、用听复习自己划过的部分。</div>
+          <div class="bar"><i style="width:10%"></i></div>
+          <div class="pct">进度 10% ｜ 最后阅读 10-13</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="耶鲁的心理学第一课">
+        <div class="rank">6</div>
+        <div class="info">
+          <div class="t">耶鲁的心理学第一课</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b open">已开读</span></div>
+          <div class="why">不给答案，给「判断证据的能力」。每章一个可复用思维工具。</div>
+          <div class="bar"><i style="width:12%"></i></div>
+          <div class="pct">进度 12% ｜ 最后阅读 10-13</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="战略性耐心">
+        <div class="rank">7</div>
+        <div class="info">
+          <div class="t">战略性耐心：个人成长新法</div>
+          <div class="badges"><span class="b done">10-08 已领</span><span class="b open">已读 30 分钟 · 免单达标</span></div>
+          <div class="why">对卡点①「都急，先做哪个」——在短期急事里保住长期重要。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="影响力">
+        <div class="rank">8</div>
+        <div class="info">
+          <div class="t">影响力</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b wait">⚠️ 停滞：最后阅读 10-01</span></div>
+          <div class="why">六大说服原理，可直接用于经销商谈判、终端动销、团队动员。两周没动了——要么排进队列认真推，要么承认暂时不读。</div>
+          <div class="bar"><i style="width:1%"></i></div>
+          <div class="pct">进度 1%</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="认知觉醒">
+        <div class="rank">9</div>
+        <div class="info">
+          <div class="t">认知觉醒</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b wait">⚠️ 停滞：最后阅读 10-02</span></div>
+          <div class="why">不讲「你要自律」，讲大脑为什么焦虑——「想同时做很多事，又想立即看到效果」。10 月只读了 39 分钟，别让它变成新的「停在 10%」。</div>
+          <div class="bar"><i style="width:10%"></i></div>
+          <div class="pct">进度 10%</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="如何找到想做的事">
+        <div class="rank">10</div>
+        <div class="info">
+          <div class="t">如何找到想做的事</div>
+          <div class="badges"><span class="b time">体验卡 · 有时限</span><span class="b open">进度 90%</span></div>
+          <div class="why">已到 90%，差最后一步。作者让你停下来动手写的地方如果还没写完，到期前一定写完——你自己写下的东西是唯一不会跟着失效的。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="我们如何思维">
+        <div class="rank">11</div>
+        <div class="info">
+          <div class="t">我们如何思维</div>
+          <div class="badges"><span class="b done">11-06 免费领</span></div>
+          <div class="why">杜威·反省思维五步法，正中卡点①「没想清楚」的根。上期书池领的，排队尾。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="格鲁夫给经理人的第一课">
+        <div class="rank">12</div>
+        <div class="info">
+          <div class="t">格鲁夫给经理人的第一课（畅销版）</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b done">10-25 已用赠币购入 ✅</span></div>
+          <div class="why">T0 清单第一名（英特尔前 CEO 安迪·格鲁夫）：产出导向、一对一、团队会议、绩效评估——薄而密。管理缺口第二本，排在队尾，不插睡觉主线。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="大客户销售心法">
+        <div class="rank">13</div>
+        <div class="info">
+          <div class="t">大客户销售心法</div>
+          <div class="badges"><span class="b done">10-22 免费领</span><span class="b open">已开读</span></div>
+          <div class="why">书池首次出现的销售专业书，职业对口（经销商/大客户）。已领已开 ✅。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="从跟随到领先">
+        <div class="rank">14</div>
+        <div class="info">
+          <div class="t">从跟随到领先：华为管理体系重构之路</div>
+          <div class="badges"><span class="b done">10-23 免费领</span><span class="b open">已开读</span></div>
+          <div class="why">管理体系化样本，与一线场景贴。已领已开 ✅。注意：管理/销售类未读已积压 4 本——本期书池第二额度建议空着。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="简单的逻辑学">
+        <div class="rank">15</div>
+        <div class="info">
+          <div class="t">简单的逻辑学：清晰思考的起点</div>
+          <div class="badges"><span class="b done">10-29 免费领</span><span class="b open">本周开读任务</span></div>
+          <div class="why">薄、模型可命名（同一律/排中律/非逻辑根源与形式），判断与表达的工具。上期书池领到的。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="卓有成效的组织">
+        <div class="rank">16</div>
+        <div class="info">
+          <div class="t">卓有成效的组织：经典版</div>
+          <div class="badges"><span class="b done">10-30 免费领</span></div>
+          <div class="why">明茨伯格·组织结构五种配置，管理第三本。10-30 已领，排队尾。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="稀缺">
+        <div class="rank">17</div>
+        <div class="info">
+          <div class="t">稀缺：我们是如何陷入贫穷与忙碌的</div>
+          <div class="badges"><span class="b done">11-12 免费领</span></div>
+          <div class="why">稀缺俘获大脑带宽、管窥效应——「一堆事挤到面前→心思飘走」的机制解释。上期书池领的，排队尾。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="最重要的事，只有一件">
+        <div class="rank">18</div>
+        <div class="info">
+          <div class="t">最重要的事，只有一件</div>
+          <div class="badges"><span class="b done">11-12 免费领</span></div>
+          <div class="why">THE ONE THING——聚焦问题（操作层取舍），与《战略性耐心》（战略层）互补。上期书池领的，排队尾。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="高绩效教练">
+        <div class="rank">19</div>
+        <div class="info">
+          <div class="t">高绩效教练（原书第6版）</div>
+          <div class="badges"><span class="b ok">正版可听</span><span class="b done">11-15 已用赠币购入 ✅</span></div>
+          <div class="why">GROW 模型——直接改你带教下属的说话方式。管理线第 4 本。惠特默本人修订的最新版（含联合发展者加斯克尔）。排队尾。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="管理百年">
+        <div class="rank">20</div>
+        <div class="info">
+          <div class="t">管理百年</div>
+          <div class="badges"><span class="b done">11-19 免费领 ✅</span></div>
+          <div class="why">第 4 次出现在书池终于拿下——百年管理演进史，叙事强适合听。管理线继续加固。</div>
+        </div>
+      </div>
+
+      <div class="book" data-name="注意力危机">
+        <div class="rank">21</div>
+        <div class="info">
+          <div class="t">注意力危机：你为什么失去专注力？</div>
+          <div class="badges"><span class="b done">11-20 免费领 ✅</span></div>
+          <div class="why">约翰·海利——注意力失灵的 12 个因素（睡眠、多巴胺超载、深度任务消失…），与《睡觉》直接衔接。分心机制线收官之作。</div>
+        </div>
+      </div>
+      <div class="book" data-name="从内耗到心流">
+        <div class="rank">22</div>
+        <div class="info">
+          <div class="t">从内耗到心流：复杂时代下的熵减行动指南</div>
+          <div class="badges"><span class="b done">11-27 免费领 ✅</span><span class="b open">已开读 30 分钟</span></div>
+          <div class="why">心流＝现实版动因供给，直接接精读②「游戏＝动因模拟器」的洞察。11-27 期书池领到，已开读 ✅。</div>
+        </div>
+      </div>
+      <div class="book" data-name="全新销售">
+        <div class="rank">23</div>
+        <div class="info">
+          <div class="t">全新销售</div>
+          <div class="badges"><span class="b done">11-28 免费领 ✅</span><span class="b open">已开读 31 分钟</span></div>
+          <div class="why">丹尼尔·平克——服务销售时代「人人都在做销售」，协调/浮动/共鸣，经销商场景直接挂钩。销售线第二本，排队尾。</div>
+        </div>
+      </div>
+      <div class="book" data-name="人性的弱点 已拥有">
+        <div class="info">
+          <div class="t">人性的弱点（大全集）</div>
+          <div class="badges"><span class="b done">已拥有 · 永久可读（本人 10-20 确认）</span><span class="b wait">不入队 · T3 备选</span></div>
+          <div class="why">不进听书队列的原因从来不是权限，是形态：大全集极厚、案例大量重复，赠币/时间性价比最低（第八节 0 小节判定）。⚠️ 进度仍 0%——要么哪天真开 20 分钟，要么承认先放一辈子，别让它一直挂着。</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>🔇 暂不能听 · 记号区</h3>
+    <div class="hint">能听了就点「记号中」按钮解锁，<b>同时跟我说一声</b>，我把它挪进队列、更新档案。记号状态只存在你本机浏览器里。</div>
+    <div class="locked-zone" id="locked">
+      <div class="lock-group-label">① 导入书（CB_ 开头 · 永久不能听 → 走纯读，不占听队列；本人 10-20 截图确认共 13 本，与接口 CB_ 清单完全吻合）</div>
+      <div class="book" data-name="系统之美">
+        <div class="info">
+          <div class="t">系统之美</div>
+          <div class="badges"><span class="b spec">纯读路线已定</span></div>
+          <div class="why">最好的框架书。三步压缩为一步半：视觉侦察（目录+序言+每章首尾段）→ 精读划线 → 回读。</div>
+        </div>
+      </div>
+      <div class="book" data-name="刻意练习">
+        <div class="info"><div class="t">刻意练习</div><div class="why">导入书，本轮冻结。</div></div>
+      </div>
+      <div class="book" data-name="高性价比人生指南">
+        <div class="info"><div class="t">高性价比人生指南</div><div class="why">导入书，待观察。</div></div>
+      </div>
+      <div class="book" data-name="懒女孩的性指南">
+        <div class="info"><div class="t">懒女孩的性指南</div><div class="why">导入书，本轮冻结。</div></div>
+      </div>
+      <div class="lock-group-label">② 付费会员卡可读（本人 10-20 截图确认 11 本 · 无会员时不可读不可听 · 《松弛感》已于 11-06 经书池转永久 ✅，剩 10 本）</div>
+      <div class="book" data-name="会员卡依赖书单">
+        <div class="info">
+          <div class="t">🔒 会员卡依赖 · 11 本（冻结区为主）</div>
+          <div class="why">松弛感、聪明的投资者、每天学点佛学智慧、成法、掌控习惯、慢慢变富、学习力、智慧的疆界、我胆小如鼠、AI 3.0、新机器智能。<b>修正</b>：此前《掌控习惯》等被标「正版可听」是错的——它们靠会员卡，无会员即锁。解冻任何一本前，先确认会员状态或用赠币买断。<b>主线队列 11 本均不依赖会员卡，不受影响。</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第 2 遍 ============ -->
+  <section class="col col2">
+    <h2>✍️ 第 2 遍 · 定制学习路径</h2>
+    <div class="hint">听完第 1 遍的书搬到这里。每本书一条为你定制的路径：精读站 + 速览站 + 跳过清单，每站必填一个动作 + 一条反驳。</div>
+
+    <div class="path-book" data-name="你要如何衡量你的人生">
+      <div class="t">📖 你要如何衡量你的人生 <span style="font-weight:400;font-size:12px;color:#92400e">（克里斯坦森）</span></div>
+      <div class="state">第 1 遍 ✅ 已听完 ｜ 第 2 遍 🔄 <b>精读①② 已完成</b>（11-08 / 11-25）🎉<br>划线 <b>63 条</b>（59→63，11-29 还在读）｜ 自己的话 2 条（记于《我的话-汇总.md》）：<br>① 精读①：「重要的事情不在口头上说说，要看花了多少时间在这上面。」（资源配置 ✅）<br>② 精读②：「为了工作一堆琐事；单休少了个人时间，不上班只想睡觉打游戏，提不起兴致。」（动因饥饿 ✅）<br>下一站：<b>精读③（第 9 章 仅此一次的错误）</b>——挑一个你最近在说「就这一次」的场景，把规则预先写死。</div>
+      <table>
+        <tr><th style="width:52px">站</th><th>章节</th><th>动作（写一项就够）</th></tr>
+        <tr><td><b>精读①</b></td><td><b>第 3 章 资源配置</b>——真战略=你实际投入的时间精力，不是嘴上的优先级</td><td>写下本周时间/精力实际去向（3 项）；再挑一件「很急的事」明确降级</td></tr>
+        <tr><td><b>精读②</b></td><td>第 1 章 真正激励你的是什么——动因论：钱是保健因素，成就感才是驱动</td><td>找出你正在「为保健因素硬撑」的一件事</td></tr>
+        <tr><td><b>精读③</b></td><td>第 9 章 仅此一次的错误——「就这一次」是失控起点；100% 坚持比 98% 容易</td><td>挑一个最近在说「就这一次」的场景，把规则预先写死</td></tr>
+        <tr><td><b>精读④</b></td><td>结束语——画像 / 投入 / 标尺</td><td>写三行：人生画像一句话；投入与画像差最远处；你给自己的标尺</td></tr>
+        <tr><td>速览</td><td>第 2 章（只停「前提假设」段）· 第 5 章（奶昔→经销商「雇佣」产品做什么）</td><td>各约 10 分钟，累了用，只留一句</td></tr>
+      </table>
+      <div class="skip">⏭ 跳过：第 4、6、7、8 章（家庭关系部分）——不对口你现在的战场，以后真遇到再回来，不算欠账。<br>总时长约 100 分钟 ≈ 3 天的日均量。反驳不会写就写半句「我不同意，因为……」。</div>
+      <div style="margin-top:8px;border:1px dashed #f59e0b;background:#fffdf5;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.8;color:#78350f">
+        <b>填空模板（精读①用，写备忘录或书里的想法都行，3 分钟）</b><br>
+        这周时间实际最多的三件事：①___ ②___ ③___（写"实际"，不是"应该"；如：盯终端执行 / 经销商费用对账 / 报表临时会）<br>
+        其中第___件其实没那么急，本周降为：___（隔天处理 / 每天下午 4 点集中回 / 交给某某先顶着，只看结果）
+      </div>
+    </div>
+
+    <div class="path-book" data-name="我们为什么要睡觉">
+      <div class="t">🌙 我们为什么要睡觉 <span style="font-weight:400;font-size:12px;color:#92400e">（马修·沃克）</span></div>
+      <div class="state">第 1 遍 ✅ 听完（11-10，<b>项目第 2 本完成的书</b>）｜ 第 2 遍 ⏸ 未开始（四站路径已排，从精读①第 07 章进）<br>这本书对你的意义：睡眠是你「心思飘走、想逃开」的<b>生理底座</b>——精力不够时，大脑本能想逃，跟自律无关。路径按卡点强度排（章节名为真实目录）。</div>
+      <table>
+        <tr><th style="width:52px">站</th><th>章节</th><th>动作（写一项就够）</th></tr>
+        <tr><td><b>精读①</b></td><td><b>第 07 章 睡眠剥夺与大脑</b>——缺觉怎么偷走专注力与情绪（你「心思飘走」的生理解释）</td><td>记录 3 天实际睡眠时长（写实况，像精读①那样）</td></tr>
+        <tr><td><b>精读②</b></td><td>第 02 章 咖啡因、时差和褪黑激素——半衰期机制：下午那杯茶的晚上代价</td><td>找出你每天最后一杯咖啡/茶/可乐的时刻</td></tr>
+        <tr><td><b>精读③</b></td><td>第 13 章 iPad、工厂的汽笛与睡前饮酒——是什么让你睡不着</td><td>检查睡前一小时在做什么，改一件</td></tr>
+        <tr><td><b>精读④</b></td><td>附录 12 条健康睡眠小贴士——全书操作清单收拢</td><td>只挑 1 条，本周执行（只挑 1 条！）</td></tr>
+        <tr><td>速览</td><td>第 06 章（睡眠对大脑/记忆）· 第 15 章（谷歌、NASA——组织怎么管睡眠，可迁移你的团队）</td><td>各约 10 分钟，累了用</td></tr>
+      </table>
+      <div class="skip">⏭ 跳过：第 03、04、05 章（睡眠科普背景，第 1 遍听过就行）· 第 09–11 章（梦——有意思但不对口，想看再回来）· 第 12、14 章（睡眠障碍与安眠药——没有失眠问题可跳）。想法照旧口述给我，记进《我的话-汇总.md》。</div>
+    </div>
+
+    <div class="next-hint">
+      ➕ 下一本放这里：任何一本书听完第 1 遍，跟我说一声——我按你的卡点排精读站 / 速览站 / 跳过清单，做成和上面一样的卡片。
+    </div>
+  </section>
+
+  <!-- ============ 第 3 遍 ============ -->
+  <section class="col col3">
+    <h2>📒 第 3 遍 · 划线与笔记汇总</h2>
+    <div class="hint">第 2 遍读完的书，我把你的划线和想法按书本汇总，方便回听 / 回读前先看一遍自己的东西。</div>
+
+    <ul class="flow">
+      <li data-n="1"><b>你</b>：跟我说「第 2 遍读完了」</li>
+      <li data-n="2"><b>我</b>：本机拉这本书的全部划线（原文部分）+ 本机《我的话-汇总.md》（你的想法部分）</li>
+      <li data-n="3"><b>我</b>：按章节分组做汇总卡——原文摘录 ｜ 你的想法 ｜ 划线日期 ｜ 带想法的比例</li>
+      <li data-n="4"><b>你</b>：第 3 遍回听/回读时，只听自己加工过的部分</li>
+    </ul>
+    <div style="border:1px dashed #f59e0b;background:#fffdf5;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.8;color:#78350f;margin-bottom:10px">
+      <b>📌 想法写法（11-08 定）</b>：想法<b>不写进微信读书</b>（公开可见，过于隐私）——直接在这里跟我说，小七记进本机《我的话-汇总.md》，不上传、不公开。动作+反驳的协议不变，只是换了个存放地。
+    </div>
+
+    <div class="empty-zone">
+      🕐 暂无已完成汇总的书（等第 2 遍整体读完）。<br><br>
+      进行中两本：《你要如何衡量你的人生》划线 <b>63 条</b>、精读①② 完成（下一站精读③第 9 章）；《我们为什么要睡觉》第 2 遍未开始（四站路径已排）。<br>
+      《我的话-汇总.md》已有 2 条：①「重要的事情不在口头上说说，要看花了多少时间在这上面。」②「为了工作一堆琐事；单休少了个人时间，不上班只想睡觉打游戏，提不起兴致。」<br><br>
+      第 3 遍汇总卡会按章节分组：原文摘录（接口划线）｜ 你的想法（本机文件）｜ 「只有划线、没有你」的位置标注。
+    </div>
+  </section>
+</main>
+
+<!-- ============ 每周书池 ============ -->
+<section class="pool">
+  <h2>🎁 每周书池 · 领书即开读</h2>
+  <div class="pool-grid">
+    <div class="blk">
+      <b>规则（每周四书池更新，每周 2 本额度，读 30 分钟免费拿下）</b>
+      <ul>
+        <li>本周领的 2 本里，<b>至少 1 本当天开读</b>（≥1 个 20 分钟单元）</li>
+        <li>上期领的书一本未开 → <b>本期不领</b></li>
+        <li>挑书两条硬判据：300 页以内优先 ｜ 能说出一个模型名字的优先</li>
+        <li>不领：习惯/自控类、洛克菲勒、投资类、AI 科普、一切「大全集」</li>
+      </ul>
+    </div>
+    <div class="blk">
+      <b>当前状态（2026-11-27 期）</b>
+      <ul>
+        <li>本期领 2 本：<b>《从内耗到心流》</b>（11-27 已领，已开读 30 分钟 ✅）+ <b>《全新销售》</b>（11-28 已领，已开读 31 分钟 ✅）——均已入队（22、23 位）</li>
+        <li>备选：《乡土中国》（费孝通，极薄——「差序格局」是经销商人情网络的理论底座）、《写给分心者的生活指南》（哈洛韦尔实操篇——分心线已有 3 本未深读，慎领）</li>
+        <li>上期两本均已领 ✅：《管理百年》（11-19，第 4 次出现终于拿下）、《注意力危机》（11-20）</li>
+        <li>⚠️ 重点别碰：《人性的弱点》单本版（书架已有大全集）、神经症与人的成长（第 3 次出现，心理线积压）、沉思录（斯多葛线已有冻结的《像哲学家一样生活》）、投资类（艾略特波浪/慢即是快/价值发现/顶级投资家/期货多空逻辑）、成功学（战胜心魔/最大的敌人是你自己/信念/鬼谷子 10 册/精准努力）、国学（景岳全书/智囊/止学/二十四史）、大部头（周作人 36 册/陀思妥耶夫斯基 6 册/福尔摩斯礼盒/克苏鲁 3 卷）、文学名著老规矩</li>
+        <li>🎉 进行中：象与骑象人＝当前主攻（第 1 遍听书，11-25）｜ 衡量你人生第 2 遍划线 63 条、精读①② 完成（下一站精读③）｜ 高绩效教练已购（11-15）</li>
+        <li>待确认：时间控 11-21 后未动——听完了吗？</li>
+        <li>书架总览：电子书 71 · 读完 15 ｜ 阅读三遍制全面运转中（1 遍听×2、2 遍读×2、队列 23 本）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  数据来源：微信读书官方 Agent 网关（2026-10-22 19:50，v1.0.5）+ 学习档案-阿达.md ｜ 阅读统计已含听书时长，旧接口的「听书盲区」已填补 ｜ 更新方式：跟我说就行（听完了 / 买下了 / 领了书 / 第二遍读完） ｜ 记号解锁状态保存在本机浏览器 localStorage。
+</footer>
+
+</div>
+<script>
+  const s = document.getElementById('search');
+  s.addEventListener('input', () => {
+    const q = s.value.trim();
+    document.querySelectorAll('[data-name]').forEach(el => {
+      el.style.display = (!q || el.dataset.name.indexOf(q) > -1) ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('.book[data-name]').forEach(card => {
+    const btn = card.querySelector('.unlock');
+    const key = 'unlock-' + card.dataset.name;
+    if (localStorage.getItem(key) === '1' && card.classList.contains('unlocked') === false) {
+      card.classList.add('unlocked');
+      if (btn) btn.textContent = '✅ 已解锁可听（记得跟我说，挪进队列）';
+    }
+    if (btn) btn.addEventListener('click', () => {
+      const on = card.classList.toggle('unlocked');
+      btn.textContent = on ? '✅ 已解锁可听（记得跟我说，挪进队列）' : '🔇 记号中 · 点击解锁';
+      if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key);
+    });
+  });
+</script>
+</body>
+</html>

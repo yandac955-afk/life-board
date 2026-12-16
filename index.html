@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生活管家 · 手机速览（脱敏版）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#232830; }
+  .wrap { max-width:680px; margin:0 auto; padding:14px; }
+  .header { background:#1e3a5f; color:#fff; border-radius:14px; padding:16px 18px; }
+  .header h1 { font-size:19px; }
+  .header .sub { font-size:12.5px; opacity:.85; margin-top:4px; }
+  .tabs { display:flex; gap:6px; margin:12px 0; flex-wrap:wrap; }
+  .tab { padding:8px 14px; border-radius:10px; background:#fff; border:1px solid #e2e6eb; font-size:13px; font-weight:600; cursor:pointer; color:#4b5563; }
+  .tab.on { background:#1e3a5f; color:#fff; border-color:#1e3a5f; }
+  .page { display:none; }
+  .page.on { display:block; }
+  .card { background:#fff; border-radius:14px; padding:14px 16px; border:1px solid #e2e6eb; margin-top:12px; }
+  .card h2 { font-size:15px; margin-bottom:8px; }
+  .red { border-left:5px solid #dc2626; }
+  .blue { border-left:5px solid #2563eb; }
+  .gray { border-left:5px solid #9ca3af; }
+  .task { border:1px solid #e5e7eb; border-radius:10px; padding:9px 12px; margin-bottom:8px; }
+  .task .t-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .task .t-name { font-weight:700; font-size:13.5px; }
+  .task .t-desc { font-size:12.5px; color:#4b5563; margin-top:4px; line-height:1.55; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .b-done { background:#dcfce7; color:#15803d; }
+  .b-run { background:#dbeafe; color:#1d4ed8; }
+  .b-stop { background:#fee2e2; color:#dc2626; }
+  .b-info { background:#e0e7ff; color:#4338ca; }
+  .wh { color:#8b9199; font-size:11.5px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:#6b7280; font-weight:500; padding:4px 6px; border-bottom:1px solid #e5e7eb; font-size:11.5px; }
+  td { padding:7px 6px; border-bottom:1px solid #f0f2f5; vertical-align:top; line-height:1.5; }
+  tr:last-child td { border-bottom:none; }
+  .star { color:#dc2626; font-weight:700; }
+  .mini { font-size:12px; color:#6b7280; line-height:1.7; }
+  .privacy { background:#fef9c3; border-radius:10px; padding:10px 12px; font-size:12px; color:#713f12; margin-top:12px; line-height:1.6; }
+  .foot { text-align:center; font-size:11px; color:#9ca3af; margin-top:12px; line-height:1.7; }
+  .framebox { background:#fff; border:1px solid #e2e6eb; border-radius:14px; overflow:hidden; margin-top:12px; }
+  .framebox iframe { width:100%; height:calc(100vh - 210px); min-height:520px; border:none; display:block; }
+  .framenote { font-size:11.5px; color:#6b7280; padding:9px 12px; border-top:1px solid #eef1f4; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>🏠 生活管家 · 手机速览</h1>
+  <div class="sub">小七统筹 · 脱敏版 · 完整数据在电脑本机与个人网盘</div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="p-home" onclick="go(this)">🏠 总览</div>
+  <div class="tab" data-p="p-fit" onclick="go(this)">💪 T3 健身</div>
+  <div class="tab" data-p="p-menu" onclick="go(this)">🍳 T3 食谱</div>
+  <div class="tab" data-p="p-skin" onclick="go(this)">🧴 T4 护肤</div>
+  <div class="tab" data-p="p-tea" onclick="go(this)">🍵 T5 茶饮</div>
+  <div class="tab" data-p="p-ai" onclick="go(this)">🎨 T8 指令库</div>
+  <div class="tab" data-p="p-read" onclick="go(this)">📚 读书搭子</div>
+</div>
+
+<!-- 页1 · 总览 -->
+<div class="page on" id="p-home">
+
+  <div class="card red">
+    <h2>⏰ 限时待办 <span class="wh">有具体时间 · 按时间排</span></h2>
+    <table>
+      <tr><th>时间</th><th>事项</th><th>谁做</th></tr>
+      <tr><td><b>每周日 20:00</b><br><span class="wh">下轮 12-20</span></td><td>健身周复盘：<b>阶段 2 已收官（12-13）</b>，这轮补报 <b>4 项收官测试</b>（静蹲/跪姿俯卧撑/单腿闭眼站立/坐姿体前屈）+ 灵活度 + 夜间饥饿感，收到即出阶段 3 初稿</td><td>阿达报</td></tr>
+      <tr><td><b>逾期 · 尽快</b></td><td><span class="star">★</span> 尿常规复查（中段尿）——医嘱 10 月窗口已过约 1.5 个月，顺路把血脂四项同趟抽了</td><td>阿达</td></tr>
+      <tr><td><b>待设备</b></td><td><span class="star">★</span> 血压自测早晚各 1 次 × 14 天（不计逾期，血压计到位当天起算）</td><td>阿达</td></tr>
+      <tr><td><b>12-27</b><br><span class="wh">双周一轮 · 12-13 第一期已做</span></td><td>肤质+舌苔<b>同日双拍</b>（自动化每两周复查，下期 12-27 对照两颊与嘴唇）</td><td>阿达拍</td></tr>
+      <tr><td><b>近期</b></td><td>理发：用形象卡 01 理发卡 + AI 预览图两张定方向，拍照留档</td><td>阿达</td></tr>
+      <tr><td><b>近期 · 待下单</b></td><td>T6 六项：白/米白T ×2~3 + 轻内胆 ×1 + 折叠伞（🥇京造黑武士Plus ¥38.9 面积最大）+ 偏光夹片（米家 ~¥99）+ 挂墙洗脸巾（🥇惠宜 ¥10.8~14.7/80 抽）+ 沐浴露（🥇舒肤佳净透泡沫山茶花 500g ¥49.9）</td><td>阿达</td></tr>
+      <tr><td><b>每月 1 号 09:00</b></td><td>护肤品库存检查</td><td>自动化</td></tr>
+      <tr><td><b>每周一 09:00</b></td><td>更新流巡检（小七自动）</td><td>自动化</td></tr>
+      <tr><td><b>约 2027-02</b></td><td>胆囊息肉超声复查</td><td>小七提醒</td></tr>
+    </table>
+  </div>
+
+  <div class="card blue">
+    <h2>📌 任务待办 <span class="wh">无硬时间 · 按任务归组</span></h2>
+    <table>
+      <tr><th>归属</th><th>事项</th></tr>
+      <tr><td><span class="badge b-info">健康</span></td><td>血脂四项复查（可与尿常规同趟）</td></tr>
+      <tr><td><span class="badge b-run">形象</span></td><td>护肤+形象整合 v3 已落盘（索引 + 六张卡：理发/配镜/色彩/七天穿搭/每天打勾/比例）；照卡执行；待阿达点头：T7 补眉须、T6 比止汗鞋/除味</td></tr>
+      <tr><td><span class="badge b-run">T4/T5</span></td><td>双周复查 12-13 第一期已完成（水杨酸隔天 + 茶方调整）；下次 12-27；正午自然光舌象定血瘀线随双拍</td></tr>
+      <tr><td><span class="badge b-run">T6</span></td><td>六项已收单待下单（白T/轻内胆 + 折叠伞 + 夹片 + 洗脸巾 + 沐浴露）；酸奶已购（质地偏稠→食谱改隔夜燕麦，下次复购首选可饮用型）</td></tr>
+      <tr><td><span class="badge b-run">T7</span></td><td>三件输入待补：搭搭衣橱数据 / 白发染不染口径 / 理发实测照；零成本四条先跑</td></tr>
+    </table>
+  </div>
+
+  <div class="card gray">
+    <h2>📋 任务池状态</h2>
+    <div class="task"><div class="t-head"><span class="t-name">T1 档案建档</span><span class="badge b-done">完成</span></div><div class="t-desc">六区全齐，肤质已复核确认，形象底档已并入</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T2 健康数据基建（常驻）</span><span class="badge b-done">就绪</span></div><div class="t-desc">周数据随发随入账（阶段 2 起口述入账）</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T3 健身与饮食计划</span><span class="badge b-done">阶段 2 已收官</span></div><div class="t-desc">12-13 W4 收官复盘完成：阶段净变化横盘；有氧端阶段最高 ✅；入睡回退 → 回撤重建；蛋白与含糖饮料列阶段 3 并列头号问题；W3 未报留空。<b>阶段 3 方向待定</b>——等 4 项收官测试补报，12-20 20:00 自动收数</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T4 护肤计划</span><span class="badge b-run">在跑 · v1.3 补记七</span></div><div class="t-desc">12-13 双周复查第一期：转干信号 → 水杨酸改隔天 + 晚间 PM 乳封边转必做（试两周）；安热沙全场景主力、宝拉封存 · 下次复查 12-27</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T5 茶饮与体质</span><span class="badge b-run">在跑 · v1.3</span></div><div class="t-desc">12-13 舌苔白苔回潮 → 新增茶方 6 安神助眠茶、祛湿方恢复每周 4~5 天、生姜红枣茶暂停（湿气回潮期）；四神健脾方料已到货</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T6 购物比价</span><span class="badge b-run">在跑 · 六项已收单</span></div><div class="t-desc">白/米白T ×2~3 + 轻内胆 ×1 + 折叠伞（🥇京造黑武士Plus ¥38.9 面积最大）+ 夹片（米家 ~¥99）+ 洗脸巾（🥇惠宜 ¥10.8~14.7/80 抽）+ 沐浴露（🥇舒肤佳净透泡沫山茶花 500g ¥49.9，12-12 收单）。近期下单</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T7 个人形象</span><span class="badge b-run">在跑 · v1.5 · 形象卡上线</span></div><div class="t-desc">衣橱诊断定稿；12-12 形象改造整合 v3 落盘（索引 + 六张卡，照卡做）；白发先剪后定、卡其只做裤子/外套；三件输入待阿达补</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">T8 AI 形象展示面</span><span class="badge b-run">在跑 · v10</span></div><div class="t-desc">已去星绘化：指令库 v10 全黑发口径，成品两张（海岸线/落地窗夜景）；AI 自查每 4 周一次（跟理发周期对齐）</div></div>
+    <div class="task"><div class="t-head"><span class="t-name">常驻雷达（小七）</span><span class="badge b-info">永续</span></div><div class="t-desc">数据入账 · 体检盯梢 · 验收并档 · 看板维护</div></div>
+  </div>
+
+  <div class="card gray">
+    <h2>⏰ 自动化值守</h2>
+    <div class="mini">• 每周日 20:00：健身周复盘提醒（收 7 个数 + 测试）<br>• 每周六 09:00：肤质舌苔双周复查（只在复查周动手，下期 12-27）<br>• 每月 1 号 09:00：护肤品库存检查<br>• 每周一 09:00：更新流巡检（本页随数据更新重发，网址不变）<br>• 每周一 21:00：提炼摘要交知识系统</div>
+  </div>
+
+  <div class="privacy">
+    🔒 本页为<b>脱敏版</b>：体重、体检指标等健康明细已隐去。健身页已做数字脱敏；指令库含外形描述（经你批准上云）。完整版在电脑本机 + 个人网盘。
+  </div>
+
+  <div class="foot">
+    生活管家 · 小七 ⚡ · 更新 2026-12-14 · 完整版在电脑 + 网盘
+  </div>
+</div>
+
+<!-- 页2 · T3 健身速览（脱敏版，独立文件） -->
+<div class="page" id="p-fit">
+  <div class="framebox">
+    <iframe src="健身速览-脱敏版.html" title="健身速览"></iframe>
+    <div class="framenote">💡 本页嵌入 健身速览-脱敏版.html（阶段 1 收官存档 + 阶段 2 已收官提示；动作/节奏/红线全保留，体重热量等数字已脱敏）。若空白，回总览看任务卡或用电脑网盘打开完整版。</div>
+  </div>
+</div>
+
+<!-- 页3 · T3 食谱库（脱敏版） -->
+<div class="page" id="p-menu">
+  <div class="framebox">
+    <iframe src="懒人食谱库-脱敏版.html" title="宿舍懒人食谱库"></iframe>
+    <div class="framenote">💡 本页嵌入 懒人食谱库-脱敏版.html（早餐 3 款/晚餐 4 款/采购清单/备菜规矩，热量预算数字已脱敏）。A 款已按 11-28 反馈改「隔夜燕麦」做法（厚酸奶+牛奶各半）。</div>
+  </div>
+</div>
+
+<!-- 页4 · T4 护肤执行看板 -->
+<div class="page" id="p-skin">
+  <div class="framebox">
+    <iframe src="看板-护肤.html" title="护肤执行看板"></iframe>
+    <div class="framenote">💡 本页嵌入 看板-护肤.html（早晚流程/外勤/出差/应酬四场景，无敏感数字；12-13 双周复查已刷：水杨酸隔天 + 晚间 PM 乳封边必做）。</div>
+  </div>
+</div>
+
+<!-- 页5 · T5 茶饮看板（脱敏版） -->
+<div class="page" id="p-tea">
+  <div class="framebox">
+    <iframe src="看板-茶饮-脱敏版.html" title="茶饮看板"></iframe>
+    <div class="framenote">💡 本页嵌入 看板-茶饮-脱敏版.html（时点速览/三梯队茶方，血压数字已脱敏；12-13 已同步：新增茶方 6 安神助眠茶、祛湿方恢复、生姜红枣暂停）。</div>
+  </div>
+</div>
+
+<!-- 页6 · T8 指令库 -->
+<div class="page" id="p-ai">
+  <div class="framebox">
+    <iframe src="AI形象展示面-指令库.html" title="AI 形象展示面指令库"></iframe>
+    <div class="framenote">💡 本页嵌入 AI形象展示面-指令库.html（v10，全黑发口径；不含体检健康数据）。若空白，回总览看任务卡。</div>
+  </div>
+</div>
+
+<!-- 页7 · 读书搭子看板（跨项目引入） -->
+<div class="page" id="p-read">
+  <div class="framebox">
+    <iframe src="阅读三遍看板.html" title="阅读三遍看板"></iframe>
+    <div class="framenote">💡 本页嵌入 阅读三遍看板.html（听书队列/学习路径/划线汇总/每周书池，自读书搭子项目，无敏感数据）。若空白，回总览看任务卡。</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+  function go(el){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById(el.dataset.p).classList.add('on');
+    window.scrollTo(0,0);
+  }
+</script>
+
+</body>
+</html>
