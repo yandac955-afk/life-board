@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段 2 看板（已收官）｜阶段 3 计划已生效 · 阿达</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:#f5f6f8; color:#2b2f36; padding:20px; max-width:960px; margin:0 auto;
+  }
+  .header {
+    background:#8a4b9e; color:#fff; border-radius:14px; padding:20px 24px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .header h1 { font-size:22px; font-weight:700; }
+  .header .sub { font-size:14px; opacity:.9; }
+  .header .kpi { text-align:right; font-size:13px; line-height:1.7; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+  .card {
+    background:#fff; border-radius:14px; padding:18px 20px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .card h2 { font-size:16px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; }
+  .tag.daily { background:#f3ecfa; color:#8a4b9e; }
+  .tag.week  { background:#e8f0fb; color:#2563a8; }
+  .tag.stop  { background:#fdecec; color:#c0392b; }
+  ul { list-style:none; }
+  li { padding:7px 0; border-bottom:1px dashed #eee; font-size:14.5px; line-height:1.55; display:flex; gap:8px; }
+  li:last-child { border-bottom:none; }
+  .dot { flex:none; width:20px; height:20px; border-radius:50%; background:#f3ecfa; color:#8a4b9e;
+         font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .dot.blue { background:#e8f0fb; color:#2563a8; }
+  .dot.red { background:#fdecec; color:#c0392b; }
+  li b { color:#111; }
+  .muted { color:#8a8f98; font-size:12.5px; }
+  a { color:#2563a8; text-decoration:none; border-bottom:1px dashed #9db8d8; }
+  a:hover { border-bottom-style:solid; }
+  details { border:1px solid #eef0f3; border-radius:10px; padding:10px 14px; margin-top:10px; background:#fafbfc; }
+  details[open] { background:#fff; }
+  summary { cursor:pointer; font-weight:700; font-size:14.5px; }
+  .schedule { width:100%; border-collapse:collapse; font-size:14px; }
+  .schedule th { background:#f2f4f7; padding:7px 6px; font-size:12.5px; color:#5b6470; text-align:left; }
+  .schedule td { padding:8px 6px; border-top:1px solid #eef0f3; }
+  .stop li { border-bottom:1px dashed #f7e2e2; }
+  .footer { margin-top:16px; font-size:12.5px; color:#8a8f98; text-align:center; line-height:1.8; }
+  .num { font-size:26px; font-weight:800; color:#8a4b9e; }
+  .weekbar { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:12px; background:#f2f4f7; color:#5b6470; }
+  .pill.hi { background:#f3ecfa; color:#8a4b9e; font-weight:700; }
+  .warn { color:#c0392b; font-weight:600; }
+  .legend { font-size:12.5px; color:#5b6470; background:#f2f4f7; border-radius:8px; padding:7px 10px; margin:8px 0 4px; }
+  .demo { line-height:0; }
+  .demo svg { width:84px; height:84px; background:#fafbfc; border:1px solid #eef0f3; border-radius:8px; }
+  .demo.mini { flex:none; margin-top:2px; }
+  .demo.mini svg { width:54px; height:54px; }
+  .demo .pa { animation:pfA 1.8s infinite; }
+  .demo .pb { animation:pfB 1.8s infinite; }
+  @keyframes pfA { 0%,44% { opacity:1; } 50%,94% { opacity:0; } 100% { opacity:1; } }
+  @keyframes pfB { 0%,44% { opacity:0; } 50%,94% { opacity:1; } 100% { opacity:0; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>阶段 2 看板（已收官）｜阶段 3 计划已生效</h1>
+    <div class="sub">阶段 2 已收官（12-13 W4）｜<b>阶段 3 已生效（12-14，4 周至 01-10）</b>。本页为阶段 2 存档；完整训练计划见 <a href="健身与饮食计划-阶段3.md">阶段 3 计划</a>。数字已脱敏。</div>
+    <div class="weekbar">
+      <span class="pill">W1 已复盘（力量 0/2 → 降量）</span>
+      <span class="pill">W2 已复盘（有氧 4 天 ✅）</span>
+      <span class="pill">W3 未报（留空）</span>
+      <span class="pill hi">W4 已复盘（有氧 5 天 ✅）</span>
+    </div>
+  </div>
+  <div class="kpi">
+    阶段 2 收官：体重已脱敏<br>
+    阶段 3 <b>已生效（12-14）</b> · 蛋白 126g
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px; border-left:5px solid #8a4b9e;">
+  <h2>🏁 阶段 2 收官复盘（12-13 W4）</h2>
+  <ul>
+    <li><span class="dot">1</span><div><b>阶段净变化</b>：体重已脱敏；有氧 3 天 → 5 天 ✅ 阶段最高；力量 1 次（减载口径）；入睡已脱敏。</div></li>
+    <li><span class="dot">2</span><div><b>基线重算</b>：已完成（体重已脱敏）；蛋白 126g，执行口径按薄荷 1,511+活动加回。</div></li>
+    <li><span class="dot red">3</span><div><b>阶段 3 并列头号问题</b>：蛋白 ≥110g 3/7（连续八周不达标）、含糖饮料 3（阶段新高）；啤酒 / 海鲜内脏双 0 ✅；入睡按规则回撤重建。</div></li>
+    <li><span class="dot red">4</span><div><b>收官数据已于 12-14 补报</b>：4 项测试 + 灵活度 + 夜间饥饿感（阿达口述）→ <b>阶段 3 已生效（12-14，4 周至 01-10）</b>；本页阶段 2 存档。</div></li>
+    <li><span class="dot red">5</span><div><b>就医四项继续挂账</b>：尿常规中段尿复查+血脂四项（已逾期约 1.5 个月）、血压 14 天记录、11-06 自查。</div></li>
+  </ul>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h2>💪 力量 1 次/周 · 30 分钟简化版（W2 降量 · 存档）<span class="tag daily">主项</span></h2>
+    <p class="muted">W1 双零 → 降量不加意志力：达标线 2 次→<b>1 次</b>（第 2 次算 bonus），单次 45 分→<b>30 分</b>（组数 3→2），系数 1.00 不渐进。技巧=跟有氧日绑定，有氧收尾顺手练，不专门安排。</p>
+    <details>
+      <summary>简化 D1 · 全身 A（组数 3→2）</summary>
+      <table class="schedule">
+        <tr><th>动作</th><th>示意</th><th>组×次</th><th>要点</th></tr>
+        <tr><td>徒手深蹲</td><td class="demo" data-move="squat"></td><td>2×10-15</td><td>慢下 3 秒，最低停 1 秒</td></tr>
+        <tr><td>俯卧撑（跪姿可）</td><td class="demo" data-move="pushup"></td><td>2×10-15</td><td>身体一条线，肘不外翻</td></tr>
+        <tr><td>弹力带划船</td><td class="demo" data-move="row"></td><td>2×10-15</td><td>带子先拉直再数次数，末端停 1 秒（圆肩主项）</td></tr>
+        <tr><td>弹力带蚌式</td><td class="demo" data-move="clam"></td><td>2×10-15</td><td>骨盆稳定，只有腿动（臀中肌）</td></tr>
+      </table>
+    </details>
+    <details>
+      <summary>简化 D2 · 全身 B（第 2 次才用，组数 3→2）</summary>
+      <table class="schedule">
+        <tr><th>动作</th><th>示意</th><th>组×次</th><th>要点</th></tr>
+        <tr><td>pike 俯卧撑</td><td class="demo" data-move="pike"></td><td>2×8-12</td><td><span class="warn">⚠ 脚本原主项「靠墙倒立撑」已按血压观察期口径替换，不做倒立位动作</span></td></tr>
+        <tr><td>弹力带下拉</td><td class="demo" data-move="pulldown"></td><td>2×10-15</td><td>固定点高于头顶，拉时肩胛下沉</td></tr>
+        <tr><td>上台阶</td><td class="demo" data-move="stepup"></td><td>2×10-15/边</td><td>全脚掌踩实，前腿发力；扁平足穿足弓支撑鞋</td></tr>
+        <tr><td>死虫式</td><td class="demo" data-move="deadbug"></td><td>2×10/边</td><td>腰贴地，对侧手脚缓慢伸展</td></tr>
+      </table>
+    </details>
+    <div class="legend">RIR 3（留 3 次余力）· 全程不憋气 · 弹力带中档起、能标准做满次数为准。HIIT 已去掉（血压/燃脂心率口径，同阶段 1）。W3 若上手 → 爬回 ×2 + 渐进 +5%。示意列为两帧交替简笔演示，只示运动轨迹，动作要点以文字为准。</div>
+  </div>
+
+  <div class="card">
+    <h2>🩺 灵活度每日 10 分钟 ×3 天（W2 降量 · 存档）<span class="tag daily">体前屈主攻</span></h2>
+    <ul>
+      <li><span class="dot">1</span><span class="demo mini" data-move="ham"></span><div>：坐姿直腿前屈静态保持 30 秒——不弹震不憋气，紧绷不疼（<b>体前屈短板直接对应</b>）</div></li>
+      <li><span class="dot">2</span><span class="demo mini" data-move="calf"></span><div>：推墙弓步 30 秒/边</div></li>
+      <li><span class="dot">3</span><span class="demo mini" data-move="hipflexor"></span><div>：半跪弓步收腹顶髋 30 秒/边（骨盆前倾）</div></li>
+      <li><span class="dot">4</span><span class="demo mini" data-move="openbook"></span><div> ×5/边（圆肩）</div></li>
+      <li><span class="dot">5</span><span class="demo mini" data-move="catcow"></span><div> ×5 —— 睡前做，正好衔接入睡</div></li>
+    </ul>
+    <div class="legend">测试基线：体前屈已脱敏 → 复测目标=<b>指尖过脚尖</b>。静蹲/跪姿俯卧撑/单腿闭眼站立为对照项。</div>
+  </div>
+
+  <div class="card">
+    <h2>🏃 每日打卡口径（W2 降量 · 阶段 2 存档；阶段 3 已生效 12-14）</h2>
+    <ul>
+      <li><span class="dot blue">🏃</span><div><b>有氧 3~4 天</b>：快走/骑行/爬楼 30 分钟、心率 ≤135；通勤骑行单程 ≥15 分钟、来回 ≥30 分钟计入</div></li>
+      <li><span class="dot blue">👟</span><div><b>步数日均 6,000</b>（已脱敏）</div></li>
+      <li><span class="dot blue">😴</span><div><b>入睡 ≤01:00</b>（已脱敏）</div></li>
+      <li><span class="dot blue">🥚</span><div><b>早餐 2 蛋+1 奶焊死</b>（含乌发粉一勺），蛋白目标 127g / 底线 110g，薄荷只盯蛋白条，当晚 <110g 次日早餐补 1 蛋；沃集鲜零脂希腊酸奶自购后傍晚加餐 1 杯（≈20g 蛋白）</div></li>
+      <li><span class="dot blue">💧</span><div>饮水 ≥2,000ml（尿酸医嘱）；运动后补水 300~500ml</div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>⛔ 红线与就医<span class="tag stop">必看</span></h2>
+    <ul class="stop">
+      <li><span class="dot red">🍺</span><div><b>啤酒 0</b>（医嘱原文「戒」——W1 反弹 2 次，W2 清零）——推酒口径：「体检尿酸超标，医生不让喝啤酒」</div></li>
+      <li><span class="dot red">🦐</span><div><b>海鲜内脏浓汤 0</b>（限嘌呤）</div></li>
+      <li><span class="dot red">🥤</span><div><b>含糖饮料 0</b>（横盘六周 1 次/周，清零目标继续）</div></li>
+      <li><span class="dot red">🏥</span><div><b>尿常规中段尿复查+血脂四项：仍挂账未做</b>（医嘱 10 月内，已逾期约 1.5 个月，12-14 巡检仍挂账）</div></li>
+      <li><span class="dot red">🩸</span><div>血压早晚记录（观察期）+ 11-06 自查数据</div></li>
+      <li><span class="dot red">⚖️</span><div><b>体脂秤复测+截图入台账</b>（阶段 1 遗留待办）</div></li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h2>📁 文件导航（点开直达）</h2>
+  <ul>
+    <li><span class="dot blue">📋</span><div><a href="健身与饮食计划-阶段2.md"><b>健身与饮食计划-阶段2.md</b></a> —— 详细版：训练表逐动作、4 周方向预告、饮食口径、复盘模板</div></li>
+    <li><span class="dot blue">📈</span><div><a href="fitness_progress.md"><b>fitness_progress.md</b></a> —— 进度档案：阶段 1 全程 + 阶段 2 全程（W4 收官 12-13）+ 调整日志</div></li>
+    <li><span class="dot blue">🏁</span><div><a href="看板-阶段1.html"><b>看板-阶段1.html</b></a> —— 阶段 1 收官看板（成绩单存档）</div></li>
+    <li><span class="dot blue">📊</span><div><a href="../数据/健康数据.md"><b>数据/健康数据.md</b></a> —— 健康数据台账（W49 缺口/W50 收官已入账 12-13）</div></li>
+    <li><span class="dot blue">📖</span><div><a href="健身与饮食计划-阶段1.md"><b>健身与饮食计划-阶段1.md</b></a> —— 阶段 1 计划（饮食框架/外食指南沿用其第二节）</div></li>
+  </ul>
+  <div class="muted" style="margin-top:8px;">每周日 20:00 自动提醒报阶段 2 复盘 7 数（体重/有氧/步数/入睡/蛋白/红线/饥饿感 + 力量灵活度完成天数）。</div>
+</div>
+
+<div class="footer">
+  详细数据以各文件为准 ｜ 调参规则：体重异常变化或饿到影响睡眠 → 预算 +100~200；完成率 <60% → 降量；连续 2 周体重无变化 → 平台期诊断<br>
+  本计划为通用健康成年人参考，特殊人群请先就医；如有不适立即停止并咨询医生。
+</div>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(){
+    var t = document.querySelector(a.getAttribute('href'));
+    if (t && t.tagName === 'DETAILS') t.open = true;
+  });
+});
+</script>
+
+<script>
+/* 动作示意：两帧交替简笔动画（内嵌 SVG，离线可用，不外链素材） */
+(function(){
+  var M = {
+    squat: {
+      A:{head:[52,20], spine:[[52,28],[52,56]], arms:[[[52,30],[62,32],[72,34]]], legs:[[[52,56],[54,72],[52,88]],[[52,56],[48,72],[46,88]]]},
+      B:{head:[58,34], spine:[[56,42],[42,66]], arms:[[[56,44],[66,46],[74,48]]], legs:[[[42,66],[58,72],[50,88]],[[42,66],[54,74],[46,88]]]}
+    },
+    pushup: {
+      A:{head:[26,54], spine:[[34,58],[62,64]], arms:[[[35,59],[36,73],[37,87]]], legs:[[[62,64],[75,69],[87,73]],[[62,64],[74,71],[86,75]]]},
+      B:{head:[28,66], spine:[[36,68],[62,69]], arms:[[[37,69],[47,76],[38,87]]], legs:[[[62,69],[75,71],[87,73]]]}
+    },
+    row: {
+      A:{head:[44,22], spine:[[44,30],[44,56]], arms:[[[44,32],[34,37],[26,42]]], legs:[[[44,56],[45,73],[44,90]],[[44,56],[41,73],[40,90]]], band:[[14,40],[26,42]]},
+      B:{head:[44,22], spine:[[44,30],[44,56]], arms:[[[44,32],[38,46],[46,50]]], legs:[[[44,56],[45,73],[44,90]],[[44,56],[41,73],[40,90]]], band:"M14,40 Q30,44 46,50"}
+    },
+    clam: {
+      A:{head:[16,74], spine:[[24,74],[46,74]], arms:[[[26,72],[22,66],[20,58]]], legs:[[[46,74],[60,80],[68,87]],[[46,74],[64,66],[70,80]]]},
+      B:{head:[16,74], spine:[[24,74],[46,74]], arms:[[[26,72],[22,66],[20,58]]], legs:[[[46,74],[60,80],[68,87]],[[46,74],[68,56],[74,68]]]}
+    },
+    pike: {
+      A:{head:[22,60], spine:[[30,58],[52,42]], arms:[[[31,59],[28,70],[27,81]]], legs:[[[52,42],[64,62],[76,81]],[[52,42],[61,64],[72,82]]]},
+      B:{head:[18,70], spine:[[27,70],[52,42]], arms:[[[28,70],[25,75],[27,81]]], legs:[[[52,42],[64,62],[76,81]],[[52,42],[61,64],[72,82]]]}
+    },
+    pulldown: {
+      extra:'<line x1="74" y1="12" x2="88" y2="12" stroke="#b9a8cc" stroke-width="4" stroke-linecap="round"/>',
+      A:{head:[50,22], spine:[[50,30],[50,56]], arms:[[[50,32],[55,23],[59,14]]], legs:[[[50,56],[51,73],[50,90]],[[50,56],[47,73],[46,90]]], band:[[59,14],[80,12]]},
+      B:{head:[50,22], spine:[[50,30],[50,56]], arms:[[[50,32],[45,44],[43,52]]], legs:[[[50,56],[51,73],[50,90]],[[50,56],[47,73],[46,90]]], band:"M43,52 Q60,20 80,12"}
+    },
+    stepup: {
+      extra:'<rect x="62" y="70" width="30" height="18" rx="2" fill="#e7e2ef" stroke="#b9a8cc"/>',
+      A:{head:[36,24], spine:[[36,32],[38,60]], arms:[[[37,34],[30,44],[26,52]]], legs:[[[38,60],[52,65],[62,70]],[[38,60],[34,74],[28,90]]]},
+      B:{head:[46,14], spine:[[46,22],[46,50]], arms:[[[46,24],[40,34],[36,42]]], legs:[[[46,50],[56,60],[62,70]],[[46,50],[52,58],[46,68]]]}
+    },
+    deadbug: {
+      A:{head:[18,80], spine:[[26,80],[52,80]], arms:[[[28,80],[31,66],[31,54]]], legs:[[[52,80],[62,66],[60,54]],[[52,80],[66,68],[66,57]]]},
+      B:{head:[18,80], spine:[[26,80],[52,80]], arms:[[[28,80],[22,72],[14,66]],[[28,80],[31,66],[31,54]]], legs:[[[52,80],[68,74],[82,77]],[[52,80],[66,68],[66,57]]]}
+    },
+    ham: {
+      A:{head:[38,24], spine:[[38,32],[42,58]], arms:[[[39,34],[52,44],[62,52]]], legs:[[[42,58],[60,62],[78,64]],[[42,58],[59,64],[77,66]]]},
+      B:{head:[64,48], spine:[[58,46],[42,58]], arms:[[[58,47],[70,54],[78,60]]], legs:[[[42,58],[60,62],[78,64]],[[42,58],[59,64],[77,66]]]}
+    },
+    calf: {
+      extra:'<line x1="14" y1="18" x2="14" y2="92" stroke="#b9a8cc" stroke-width="4" stroke-linecap="round"/>',
+      A:{head:[54,24], spine:[[54,32],[54,60]], arms:[[[54,34],[34,40],[15,42]]], legs:[[[54,60],[42,68],[32,88]],[[54,60],[68,72],[82,88]]]},
+      B:{head:[48,24], spine:[[48,32],[48,58]], arms:[[[48,34],[30,40],[15,44]]], legs:[[[48,58],[38,66],[30,88]],[[48,58],[64,72],[80,88]]]}
+    },
+    hipflexor: {
+      A:{head:[52,26], spine:[[52,34],[52,60]], arms:[[[52,36],[45,46],[40,56]]], legs:[[[52,60],[38,70],[30,88]],[[52,60],[63,80],[76,86]]]},
+      B:{head:[46,24], spine:[[46,32],[45,58]], arms:[[[46,34],[40,44],[36,54]]], legs:[[[45,58],[34,68],[28,88]],[[45,58],[60,80],[74,86]]]}
+    },
+    openbook: {
+      A:{head:[16,76], spine:[[24,76],[52,76]], arms:[[[26,76],[29,62],[29,48]]], legs:[[[52,76],[66,72],[80,74]]]},
+      B:{head:[16,76], spine:[[24,76],[52,76]], arms:[[[26,76],[38,64],[48,56]]], legs:[[[52,76],[66,72],[80,74]]]}
+    },
+    catcow: {
+      A:{head:[36,64], spine:[[42,58],[52,50],[62,58]], arms:[[[42,58],[38,70],[34,82]]], legs:[[[62,58],[64,70],[66,82]]]},
+      B:{head:[34,50], spine:[[42,54],[52,62],[62,56]], arms:[[[42,54],[38,70],[34,82]]], legs:[[[62,56],[64,70],[66,82]]]}
+    }
+  };
+  function pl(pts){ return pts.map(function(p){ return p[0]+','+p[1]; }).join(' '); }
+  function seg(pts, w, c, dash){
+    return '<polyline points="'+pl(pts)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  function frame(p){
+    var s = '';
+    if (p.spine) s += seg(p.spine, 3.4, '#7a52a8');
+    if (p.head){
+      var n = p.spine[0];
+      s += '<line x1="'+n[0]+'" y1="'+n[1]+'" x2="'+p.head[0]+'" y2="'+p.head[1]+'" stroke="#7a52a8" stroke-width="3.4" stroke-linecap="round"/>';
+      s += '<circle cx="'+p.head[0]+'" cy="'+p.head[1]+'" r="4.6" fill="#7a52a8"/>';
+    }
+    (p.arms||[]).concat(p.legs||[]).forEach(function(g){ s += seg(g, 3, '#7a52a8'); });
+    if (p.band){
+      if (typeof p.band === 'string') s += '<path d="'+p.band+'" fill="none" stroke="#d35454" stroke-width="2.4" stroke-dasharray="4 3"/>';
+      else s += '<line x1="'+p.band[0][0]+'" y1="'+p.band[0][1]+'" x2="'+p.band[1][0]+'" y2="'+p.band[1][1]+'" stroke="#d35454" stroke-width="2.4"/>';
+    }
+    return s;
+  }
+  document.querySelectorAll('.demo[data-move]').forEach(function(el){
+    var m = M[el.getAttribute('data-move')];
+    if (!m) return;
+    var extra = m.extra || '';
+    el.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + extra +
+      '<g class="pa">' + frame(m.A) + '</g>' +
+      '<g class="pb">' + frame(m.B) + '</g></svg>';
+  });
+})();
+</script>
+</body>
+</html>
